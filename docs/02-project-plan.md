@@ -25,7 +25,7 @@ Priority: **Must** = needed to meet the official requirements.
 
 | ID  | Feature | Priority |
 |-----|---------|----------|
-| F1  | Add a menu item (name, category, base price) and edit its name and base price | Must |
+| F1  | Add a menu item (name, category, base price) and edit its base price | Must |
 | F2  | Turn a menu item available / unavailable | Must |
 | F3  | Set the extra price for each size (Small, Medium, Large) | Must |
 | F4  | Add an add-on (name, price) and edit its price | Must |
@@ -46,7 +46,7 @@ Priority: **Must** = needed to meet the official requirements.
 | F19 | Save and reopen the draft order | Should |
 | F20 | Change the size or add-ons of a line that is already in the draft | Should |
 | F21 | Sales summary per item (how many of each drink were sold) | Could |
-| F22 | Remove an item from the menu | Could |
+| F22 | Remove an item from the menu (only if the draft does not use it) | Could |
 | F23 | Payment, user accounts, online ordering | Won't (optional in the requirements, no time) |
 
 ---
@@ -60,11 +60,13 @@ Each rule has an ID so the class design (file 03) and the tests can point to it.
 
 | ID | Rule | Why I chose it |
 |----|------|----------------|
-| M1 | Every menu item has a **category**: COFFEE, ESPRESSO, or TEA. | The combination rules (C1, C2) use categories, so renaming an item or adding a new one does not break a rule. |
-| M2 | Item names cannot be empty and must be unique (ignore upper/lower case). | Two items called "Latte" would confuse the customer and the save file. |
-| M3 | Base price must be more than $0.00. Size extras and add-on prices must be $0.00 or more. | A drink cannot be free. An add-on may be free (for example, "No ice"). |
+| M1 | Every menu item has a **category**: COFFEE, ESPRESSO, or TEA. | The combination rules (C1, C2) use categories, so adding a new item does not need new rule code. |
+| M2 | Item and add-on names cannot be empty and must be unique (ignore upper/lower case). | Two items called "Latte" would confuse the customer and the save file. |
+| M3 | Base price must be more than $0.00. | A drink cannot be free. |
 | M4 | Sizes are fixed: Small, Medium, Large. Only their **extra price** can be changed. Defaults: Small +$0.00, Medium +$0.50, Large +$1.00. | Fewer numbers to set up and save. The price formula is easy to explain. |
 | M5 | Money is stored as **int cents** ($4.50 is stored as 450). | `double` can give rounding errors (0.1 + 0.2 ≠ 0.3). Int math is always exact. |
+| M6 | Size extras and add-on prices must be $0.00 or more. | An add-on may be free (for example, "No ice"), but never negative. |
+| M7 | A name cannot be changed after it is created, and it cannot contain `\|` or `,`. | A draft line finds its item by name, so a rename would break it. `\|` and `,` are separators in the save file. |
 
 ### Price rules
 
@@ -132,7 +134,7 @@ Each rule has an ID so the class design (file 03) and the tests can point to it.
 
 | Requirement | Features | Rules |
 |-------------|----------|-------|
-| 1. Configure menu items, prices, sizes, paid add-ons, availability | F1, F2, F3, F4, F22 | M1–M5 |
+| 1. Configure menu items, prices, sizes, paid add-ons, availability | F1, F2, F3, F4, F22 | M1–M7 |
 | 2. Build an order with many lines and quantities, edit before submit, calculate line prices and total | F5, F6, F7, F8, F20 | P1–P4, O1 |
 | 3. Reject invalid combinations, nonpositive quantities, unavailable items; submitted order cannot be edited or submitted again; later price changes do not change it | F9, F10, F11 | C1–C3, Q1, A1, A2, E1, O4, P5 |
 | 4. Move orders submitted → preparing → ready by documented rules; find by number; filter by status | F12, F13, F14 | S1–S6, O2, O5 |
@@ -174,7 +176,9 @@ Sizes: Small +$0.00, Medium +$0.50, Large +$1.00.
 - [ ] Add item "Chai", TEA, $3.50 → expect it in the menu list and in the Customer panel.
 - [ ] Add item with empty name → expect "Name cannot be empty."
 - [ ] Add item "latte" (already exists) → expect "An item with this name already exists."
-- [ ] Set base price to $0.00 → expect "Base price must be more than $0.00."
+- [ ] Set base price to $0.00 → expect "Base price must be more than $0.00." (M3)
+- [ ] Set the Large extra to -$0.10 → expect "Price cannot be negative." (M6)
+- [ ] Add item "Latte|Hot" → expect "Name cannot contain | or ," (M7)
 - [ ] Change Medium extra to $0.70 → expect a new Medium Latte to cost $4.70.
 - [ ] Add add-on "Caramel" $0.55 → expect it as a choice in the Customer panel.
 - [ ] Mark Mocha unavailable → expect the Customer panel to show Mocha as "(unavailable)".
