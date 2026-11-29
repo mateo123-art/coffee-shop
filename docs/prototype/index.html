@@ -515,6 +515,24 @@ $("resetBtn").addEventListener("click", () => { shop = fakeData(); selectedOrder
 
 shop = fakeData();
 renderAll();
+
+/* Open a tab from the link, e.g. index.html#staff. "#customer-error" shows an error example. */
+(function openFromHash() {
+  const h = location.hash.slice(1);
+  const tab = document.querySelector('.tab[data-page="' + h.split("-")[0] + '"]');
+  if (tab) tab.click();
+  if (h === "customer-error") {
+    $("c-item").value = "Espresso";
+    document.querySelector('input[name=c-size][value="MEDIUM"]').checked = true;
+    $("c-add").click();
+  }
+  if (h === "staff") {
+    selectedOrder = shop.orders[0]; renderStaff();
+    $("receipt-title").textContent = "Receipt – Order #1001";
+    $("receipt-body").textContent = receipt(selectedOrder);
+    $("receipt").showModal();
+  }
+})();
 </script>
 </body>
 </html>

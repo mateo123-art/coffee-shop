@@ -89,6 +89,9 @@ Each rule has an ID so the class design (file 03) and the tests can point to it.
 | A1 | An unavailable item cannot be added to the draft. | "Sorry, Latte is not available right now." |
 | A2 | Submit checks every line again. If an item is unavailable now, submit is rejected. | "Cannot submit: Latte is no longer available. Remove it first." |
 | E1 | An empty order cannot be submitted. | "Add at least one drink before you submit." |
+| I1 | A typed price must be a number with up to 2 decimals (4, 4.5, 4.50, $4.50). *(added after the prototype)* | "Please enter a price like 4.50." |
+| I2 | A typed quantity that is not a whole number counts as a bad quantity. *(added after the prototype)* | "Quantity must be from 1 to 20." |
+| I3 | Staff buttons need a selected order. *(added after the prototype)* | "Select an order first." |
 
 ### Order rules
 
@@ -136,7 +139,7 @@ Each rule has an ID so the class design (file 03) and the tests can point to it.
 |-------------|----------|-------|
 | 1. Configure menu items, prices, sizes, paid add-ons, availability | F1, F2, F3, F4, F22 | M1–M7 |
 | 2. Build an order with many lines and quantities, edit before submit, calculate line prices and total | F5, F6, F7, F8, F20 | P1–P4, O1 |
-| 3. Reject invalid combinations, nonpositive quantities, unavailable items; submitted order cannot be edited or submitted again; later price changes do not change it | F9, F10, F11 | C1–C3, Q1, A1, A2, E1, O4, P5 |
+| 3. Reject invalid combinations, nonpositive quantities, unavailable items; submitted order cannot be edited or submitted again; later price changes do not change it | F9, F10, F11 | C1–C3, Q1, A1, A2, E1, O4, P5, I1–I3 |
 | 4. Move orders submitted → preparing → ready by documented rules; find by number; filter by status | F12, F13, F14 | S1–S6, O2, O5 |
 | 5. Receipt; sales summary with completed count and totals, ready orders counted once | F15, F16, F21 | R1–R3 |
 | 6. Save and reopen menu, orders, selections, agreed prices, statuses | F17, F19 | D1–D4 |
@@ -176,6 +179,8 @@ Sizes: Small +$0.00, Medium +$0.50, Large +$1.00.
 - [ ] Add item "Chai", TEA, $3.50 → expect it in the menu list and in the Customer panel.
 - [ ] Add item with empty name → expect "Name cannot be empty."
 - [ ] Add item "latte" (already exists) → expect "An item with this name already exists."
+- [ ] Add add-on "oat milk" (already exists) → expect "An add-on with this name already exists."
+- [ ] Type price "abc" → expect "Please enter a price like 4.50." (I1)
 - [ ] Set base price to $0.00 → expect "Base price must be more than $0.00." (M3)
 - [ ] Set the Large extra to -$0.10 → expect "Price cannot be negative." (M6)
 - [ ] Add item "Latte|Hot" → expect "Name cannot contain | or ," (M7)
@@ -194,13 +199,15 @@ Sizes: Small +$0.00, Medium +$0.50, Large +$1.00.
 - [ ] Add Espresso, Medium → expect "Espresso drinks come in Small only." (C1)
 - [ ] Add Green Tea with Extra Shot → expect "Tea drinks cannot have Extra Shot." (C2)
 - [ ] Add a line with Oat Milk twice (in code test) → expect "Each add-on can be added only once." (C3)
+- [ ] Type quantity "abc" or "1.5" → expect "Quantity must be from 1 to 20." (I2)
 - [ ] Quantity 0 → expect "Quantity must be from 1 to 20." Also try -1 and 21 → same message. Try 1 and 20 → accepted. (Q1)
 - [ ] Add Mocha while it is unavailable → expect "Sorry, Mocha is not available right now." (A1)
 - [ ] Draft has Latte, staff mark Latte unavailable, click Submit → expect "Cannot submit: Latte is no longer available. Remove it first." (A2)
 - [ ] Submit an empty order → expect "Add at least one drink before you submit." (E1)
 - [ ] Submit a valid order → expect status SUBMITTED, a number like #1001, and a new empty draft.
-- [ ] Try to change the quantity of order #1001 → expect "This order is submitted and cannot be changed." (O4)
-- [ ] Try to submit #1001 again → expect "This order is already submitted." (O4)
+- [ ] Look at order #1001 on the Staff tab → expect no quantity box and no Remove button (the screen cannot edit it).
+- [ ] In code test, call `changeQuantity` on order #1001 → expect "This order is submitted and cannot be changed." (O4)
+- [ ] In code test, call `submit` on order #1001 again → expect "This order is already submitted." (O4)
 - [ ] Change the Latte price to $9.99 → expect order #1001 to still show the old prices and total. (P5)
 
 ### Requirement 4 – Status, find, filter
@@ -209,6 +216,7 @@ Sizes: Small +$0.00, Medium +$0.50, Large +$1.00.
 - [ ] In code test, set SUBMITTED → READY → expect "Cannot skip a step." (S3)
 - [ ] In code test, set PREPARING → SUBMITTED → expect "Cannot go back." (S4)
 - [ ] Find order 1001 → expect that order. Find 9999 → expect "No order with number 9999." Find "abc" → expect "Please enter a number."
+- [ ] Click Next status with no row selected → expect "Select an order first." (I3)
 - [ ] Find the draft's number → expect "No order with number …" (O5)
 - [ ] Filter PREPARING → expect only PREPARING orders. Filter ALL → expect all submitted orders.
 

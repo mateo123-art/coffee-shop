@@ -48,8 +48,9 @@ src/
 | Method | Does |
 |--------|------|
 | `static String format(int cents)` | `450` → `"$4.50"` |
+| `static int parse(String text)` | `"4.50"` or `"$4.50"` → `450`. Throws `"Please enter a price like 4.50."` if the text is not a price (I1). *Added after the prototype.* |
 
-No fields and no objects. It has only this one static method.
+No fields and no objects. It has only static methods.
 
 ### 2.5 `AddOn`
 **Job:** one paid extra, like Oat Milk.
@@ -202,11 +203,13 @@ The UI calls `store.save(shop)` after every change (D2).
 | Class | Job |
 |-------|-----|
 | `CoffeeShopApp` | Has `main`. Loads the shop with `DataStore`, builds a `JFrame` with a `JTabbedPane` (Customer, Staff, Menu). |
-| `CustomerPanel` | Picks an item, size, add-ons (checkboxes), and quantity. Shows the draft table, total, and the Remove and Submit buttons. |
-| `StaffPanel` | Queue table, status filter, find by number, Next status button, Receipt dialog, sales summary. |
+| `CustomerPanel` | Picks an item, size, add-ons (checkboxes), and quantity (text field). Shows "(unavailable)" after unavailable items in the list and "(now unavailable)" on draft lines. Shows a price preview, the draft table, total, and the Remove and Submit buttons. |
+| `StaffPanel` | Queue table, status filter, find by number, Next status button, Receipt dialog, sales summary. Shows "Select an order first." when no row is selected (I3). Has no edit buttons for submitted orders. |
 | `MenuPanel` | Item list with availability, add item, change price, size extras, add-ons. |
 
 Each button: `try { shop.something(...); store.save(shop); refresh(); } catch (RuntimeException e) { show e.getMessage(); }`
+
+Quantity text: the panel uses `Integer.parseInt`. A `NumberFormatException` shows `"Quantity must be from 1 to 20."` (I2), the same message as Q1, so the user sees one rule.
 
 ---
 
@@ -237,6 +240,7 @@ classDiagram
     }
     class Money {
         +format(int cents)$ String
+        +parse(String text)$ int
     }
     class AddOn {
         -String name
@@ -368,6 +372,9 @@ classDiagram
 | D2 | Auto-save after each change | UI button code calls `DataStore.save` |
 | D3 | Text, one record per line, `\|` separator | `DataStore.save` |
 | D4 | Missing file → sample menu | `DataStore.load` + `Menu.createSample` |
+| I1 | Typed price must look like 4.50 | `Money.parse` |
+| I2 | Typed quantity must be a whole number | `CustomerPanel` (catches `NumberFormatException`) |
+| I3 | Staff buttons need a selected order | `StaffPanel` |
 
 ---
 

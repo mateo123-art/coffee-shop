@@ -21,3 +21,4 @@ through the steps **submitted → preparing → ready**.
 - `docs/03-class-design.md`: class design
 - `docs/prototype/index.html`: clickable HTML prototype
 - `docs/04-ui-prototype.md`: what I learned from the prototype
+- `docs/images/`: screenshots of the prototype
