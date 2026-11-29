@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coffee Shop Order System – UI Prototype</title>
+<style>
+  :root {
+    --bg: #eceae6; --panel: #ffffff; --line: #b9b4ab; --text: #1f1c18;
+    --muted: #6b655c; --accent: #6b4a2b; --accent-2: #8a6440;
+    --err-bg: #fbe9e7; --err: #a1261b; --ok-bg: #e8f3e8; --ok: #2c6b2f;
+    --sel: #f3e7d6;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  .window { max-width: 1100px; margin: 16px auto; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+  .titlebar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--line); background: #f6f4f1; border-radius: 6px 6px 0 0; }
+  .titlebar h1 { font-size: 15px; margin: 0; flex: 1; }
+  .proto-tag { font-size: 12px; color: var(--muted); }
+  .tabs { display: flex; gap: 2px; padding: 8px 12px 0; border-bottom: 1px solid var(--line); }
+  .tab { padding: 7px 18px; border: 1px solid var(--line); border-bottom: none; background: #f1eee9; border-radius: 5px 5px 0 0; cursor: pointer; font: inherit; color: var(--text); }
+  .tab[aria-selected="true"] { background: var(--panel); font-weight: 600; position: relative; top: 1px; }
+  .page { display: none; padding: 14px; }
+  .page.active { display: block; }
+  .cols { display: grid; grid-template-columns: 340px 1fr; gap: 14px; }
+  .cols-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  fieldset { border: 1px solid var(--line); border-radius: 5px; margin: 0 0 14px; padding: 10px 12px 12px; min-width: 0; }
+  legend { font-weight: 600; padding: 0 4px; }
+  label { display: block; margin: 6px 0 3px; }
+  .inline { display: inline-flex; align-items: center; gap: 5px; margin: 3px 14px 3px 0; }
+  select, input[type=text], input[type=number] { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 3px; background: #fff; }
+  select, .full { width: 100%; }
+  input.small { width: 80px; }
+  button { font: inherit; padding: 5px 12px; border: 1px solid #8f877b; border-radius: 3px; background: linear-gradient(#fff, #ebe7e1); cursor: pointer; color: var(--text); }
+  button:hover { background: linear-gradient(#fff, #e1dcd4); }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button.primary:hover { background: var(--accent-2); }
+  button:focus-visible, select:focus-visible, input:focus-visible, .tab:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 1px; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid var(--line); padding: 4px 6px; text-align: left; vertical-align: middle; }
+  th { background: #f1eee9; font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.selected td { background: var(--sel); }
+  tbody tr.clickable { cursor: pointer; }
+  .total { text-align: right; font-size: 16px; margin: 10px 0; font-variant-numeric: tabular-nums; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+  .msg { margin: 0 0 12px; padding: 8px 10px; border-radius: 4px; border: 1px solid transparent; min-height: 20px; }
+  .msg:empty { display: none; }
+  .msg.err { background: var(--err-bg); color: var(--err); border-color: #e7b6b0; }
+  .msg.ok { background: var(--ok-bg); color: var(--ok); border-color: #b5d6b6; }
+  .unavail { color: var(--muted); }
+  .badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: 12px; border: 1px solid var(--line); }
+  .b-SUBMITTED { background: #eef2fb; } .b-PREPARING { background: #fff4dc; } .b-READY { background: #e5f3e5; }
+  .hint { color: var(--muted); font-size: 12px; margin: 4px 0 0; }
+  .summary { display: grid; grid-template-columns: auto auto; gap: 4px 16px; justify-content: start; font-size: 15px; }
+  .summary b { font-variant-numeric: tabular-nums; }
+  dialog { border: 1px solid var(--line); border-radius: 6px; padding: 0; min-width: 360px; }
+  dialog::backdrop { background: rgba(0,0,0,.3); }
+  dialog .dhead { padding: 8px 12px; background: #f6f4f1; border-bottom: 1px solid var(--line); font-weight: 600; }
+  dialog pre { margin: 0; padding: 12px 16px; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre; }
+  dialog .dfoot { padding: 8px 12px; border-top: 1px solid var(--line); text-align: right; }
+  .empty { color: var(--muted); text-align: center; padding: 14px; }
+  @media (max-width: 800px) { .cols, .cols-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="titlebar">
+    <h1>☕ Coffee Shop Order System</h1>
+    <span class="proto-tag">Prototype with fake data. Nothing is saved.</span>
+    <button id="resetBtn" type="button">Reset fake data</button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" aria-selected="true" data-page="customer">Customer</button>
+    <button class="tab" role="tab" aria-selected="false" data-page="staff">Staff</button>
+    <button class="tab" role="tab" aria-selected="false" data-page="menu">Menu</button>
+  </div>
+
+  <!-- ============ CUSTOMER ============ -->
+  <section class="page active" id="page-customer" role="tabpanel">
+    <div class="msg" id="msg-customer" role="status" aria-live="polite"></div>
+    <div class="cols">
+      <fieldset>
+        <legend>Add a drink</legend>
+        <label for="c-item">Drink</label>
+        <select id="c-item"></select>
+        <label>Size</label>
+        <div id="c-sizes"></div>
+        <label>Add-ons</label>
+        <div id="c-addons"></div>
+        <label for="c-qty">Quantity</label>
+        <input id="c-qty" type="number" class="small" value="1">
+        <p class="hint" id="c-preview"></p>
+        <div class="row"><button class="primary" id="c-add" type="button">Add to order</button></div>
+      </fieldset>
+
+      <fieldset>
+        <legend id="c-draft-title">Your order</legend>
+        <table>
+          <thead><tr><th>Qty</th><th>Drink</th><th>Size</th><th>Add-ons</th><th class="num">Unit</th><th class="num">Line</th><th></th></tr></thead>
+          <tbody id="c-lines"></tbody>
+        </table>
+        <div class="total">Total: <b id="c-total">$0.00</b></div>
+        <div class="row" style="justify-content:flex-end">
+          <button class="primary" id="c-submit" type="button">Submit order</button>
+        </div>
+      </fieldset>
+    </div>
+  </section>
+
+  <!-- ============ STAFF ============ -->
+  <section class="page" id="page-staff" role="tabpanel">
+    <div class="msg" id="msg-staff" role="status" aria-live="polite"></div>
+    <div class="cols-2" style="grid-template-columns: 1fr 300px">
+      <fieldset>
+        <legend>Order queue</legend>
+        <div class="row" style="margin-top:0">
+          <label for="s-filter" style="margin:0">Show:</label>
+          <select id="s-filter" style="width:auto">
+            <option value="ALL">All</option>
+            <option value="SUBMITTED">Submitted</option>
+            <option value="PREPARING">Preparing</option>
+            <option value="READY">Ready</option>
+          </select>
+          <span style="flex:1"></span>
+          <label for="s-find" style="margin:0">Order #</label>
+          <input id="s-find" type="text" class="small" placeholder="1001">
+          <button id="s-findBtn" type="button">Find</button>
+        </div>
+        <table style="margin-top:10px">
+          <thead><tr><th>Order #</th><th>Status</th><th>Drinks</th><th class="num">Total</th></tr></thead>
+          <tbody id="s-rows"></tbody>
+        </table>
+        <p class="hint">Click a row to select it.</p>
+        <div class="row">
+          <button class="primary" id="s-next" type="button">Next status ▶</button>
+          <button id="s-receipt" type="button">View receipt</button>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Sales summary</legend>
+        <div class="summary">
+          <span>Completed orders (READY):</span><b id="s-count">0</b>
+          <span>Sales total:</span><b id="s-sales">$0.00</b>
+        </div>
+        <p class="hint">Counted fresh from the READY orders every time, so each order is counted once.</p>
+        <div class="row"><button id="s-refresh" type="button">Refresh summary</button></div>
+      </fieldset>
+    </div>
+  </section>
+
+  <!-- ============ MENU ============ -->
+  <section class="page" id="page-menu" role="tabpanel">
+    <div class="msg" id="msg-menu" role="status" aria-live="polite"></div>
+    <fieldset>
+      <legend>Menu items</legend>
+      <table>
+        <thead><tr><th>Name</th><th>Category</th><th class="num">Base price (Small)</th><th>Available</th><th>New base price</th></tr></thead>
+        <tbody id="m-items"></tbody>
+      </table>
+      <div class="row">
+        <strong>Add item:</strong>
+        <input id="m-name" type="text" placeholder="Name" aria-label="New item name">
+        <select id="m-cat" style="width:auto" aria-label="New item category">
+          <option>COFFEE</option><option>ESPRESSO</option><option>TEA</option>
+        </select>
+        <input id="m-price" type="text" class="small" placeholder="3.50" aria-label="New item base price">
+        <button id="m-add" type="button">Add item</button>
+      </div>
+    </fieldset>
+
+    <div class="cols-2">
+      <fieldset>
+        <legend>Size extras</legend>
+        <table>
+          <thead><tr><th>Size</th><th class="num">Extra</th><th>New extra</th></tr></thead>
+          <tbody id="m-sizes"></tbody>
+        </table>
+      </fieldset>
+      <fieldset>
+        <legend>Add-ons</legend>
+        <table>
+          <thead><tr><th>Name</th><th class="num">Price</th><th>New price</th></tr></thead>
+          <tbody id="m-addons"></tbody>
+        </table>
+        <div class="row">
+          <input id="a-name" type="text" placeholder="Name" aria-label="New add-on name">
+          <input id="a-price" type="text" class="small" placeholder="0.50" aria-label="New add-on price">
+          <button id="a-add" type="button">Add add-on</button>
+        </div>
+      </fieldset>
+    </div>
+  </section>
+</div>
+
+<dialog id="receipt">
+  <div class="dhead" id="receipt-title">Receipt</div>
+  <pre id="receipt-body"></pre>
+  <div class="dfoot"><button id="receipt-close" type="button">Close</button></div>
+</dialog>
+
+<script>
+/* ===== Fake model: follows the rules in 02-project-plan.md ===== */
+const SIZES = ["SMALL", "MEDIUM", "LARGE"];
+const STATUSES = ["DRAFT", "SUBMITTED", "PREPARING", "READY"];
+let shop, selectedOrder = null;
+
+function fakeData() {
+  const menu = {
+    items: [
+      { name: "Latte", category: "COFFEE", basePrice: 400, available: true },
+      { name: "Mocha", category: "COFFEE", basePrice: 450, available: false },
+      { name: "Espresso", category: "ESPRESSO", basePrice: 300, available: true },
+      { name: "Green Tea", category: "TEA", basePrice: 325, available: true },
+    ],
+    addOns: [
+      { name: "Extra Shot", price: 75 }, { name: "Oat Milk", price: 60 },
+      { name: "Vanilla Syrup", price: 50 }, { name: "Whipped Cream", price: 40 },
+    ],
+    extras: { SMALL: 0, MEDIUM: 50, LARGE: 100 },
+  };
+  const line = (itemName, category, size, addOnNames, quantity, locked) =>
+    ({ itemName, category, size, addOnNames, quantity, lockedUnitPrice: locked });
+  return {
+    menu,
+    orders: [
+      { number: 1001, status: "READY", lines: [line("Latte", "COFFEE", "MEDIUM", ["Oat Milk"], 2, 510)] },
+      { number: 1002, status: "READY", lines: [line("Espresso", "ESPRESSO", "SMALL", [], 1, 300)] },
+      { number: 1003, status: "PREPARING", lines: [line("Green Tea", "TEA", "LARGE", ["Vanilla Syrup"], 1, 475),
+                                                    line("Latte", "COFFEE", "SMALL", [], 1, 400)] },
+      { number: 1004, status: "SUBMITTED", lines: [line("Mocha", "COFFEE", "LARGE", ["Whipped Cream"], 2, 590)] },
+    ],
+    draft: { number: 1005, status: "DRAFT", lines: [line("Latte", "COFFEE", "LARGE", ["Extra Shot"], 1, 0)] },
+    nextOrderNumber: 1006,
+  };
+}
+
+const money = c => "$" + Math.floor(c / 100) + "." + String(c % 100).padStart(2, "0");
+const cap = s => s.charAt(0) + s.slice(1).toLowerCase();
+const esc = s => String(s).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+function fail(text) { throw new Error(text); }
+
+function findItem(name) {
+  return shop.menu.items.find(i => i.name.toLowerCase() === name.toLowerCase()) || fail("No menu item called " + name + ".");
+}
+function findAddOn(name) {
+  return shop.menu.addOns.find(a => a.name.toLowerCase() === name.toLowerCase()) || fail("No add-on called " + name + ".");
+}
+function unitPrice(itemName, size, addOnNames) {                    // P1
+  let p = findItem(itemName).basePrice + shop.menu.extras[size];
+  for (const n of addOnNames) p += findAddOn(n).price;
+  return p;
+}
+const lineUnit = l => l.lockedUnitPrice > 0 ? l.lockedUnitPrice : unitPrice(l.itemName, l.size, l.addOnNames); // P4/P5
+const lineTotal = l => lineUnit(l) * l.quantity;                     // P2
+const orderTotal = o => o.lines.reduce((s, l) => s + lineTotal(l), 0); // P3
+
+function checkQty(text) {                                            // Q1
+  const q = Number(text);
+  if (!Number.isInteger(q) || q < 1 || q > 20) fail("Quantity must be from 1 to 20.");
+  return q;
+}
+function parsePrice(text) {
+  const t = String(text).trim().replace(/^\$/, "");
+  if (!/^-?\d+(\.\d{1,2})?$/.test(t)) fail("Please enter a price like 4.50.");
+  return Math.round(Number(t) * 100);
+}
+function checkExtraPrice(c) { if (c < 0) fail("Price cannot be negative."); }            // M6
+function checkName(name, list, kind) {                                                      // M2, M7
+  name = name.trim();
+  if (name === "") fail("Name cannot be empty.");
+  if (/[|,]/.test(name)) fail("Name cannot contain | or ,");
+  if (list.some(x => x.name.toLowerCase() === name.toLowerCase())) fail("An " + kind + " with this name already exists.");
+  return name;
+}
+function requireDraft(o) { if (o.status !== "DRAFT") fail("This order is submitted and cannot be changed."); } // O4
+
+function addLine(itemName, size, addOnNames, qtyText) {
+  const o = shop.draft;
+  requireDraft(o);
+  const item = findItem(itemName);
+  if (!item.available) fail("Sorry, " + item.name + " is not available right now.");     // A1
+  if (item.category === "ESPRESSO" && size !== "SMALL") fail("Espresso drinks come in Small only."); // C1
+  if (item.category === "TEA" && addOnNames.includes("Extra Shot")) fail("Tea drinks cannot have Extra Shot."); // C2
+  if (new Set(addOnNames).size !== addOnNames.length) fail("Each add-on can be added only once."); // C3
+  const qty = checkQty(qtyText);
+  o.lines.push({ itemName: item.name, category: item.category, size, addOnNames: [...addOnNames], quantity: qty, lockedUnitPrice: 0 });
+}
+function submitDraft() {
+  const o = shop.draft;
+  if (o.status !== "DRAFT") fail("This order is already submitted.");                   // O4
+  if (o.lines.length === 0) fail("Add at least one drink before you submit.");           // E1
+  for (const l of o.lines) {
+    if (!findItem(l.itemName).available) fail("Cannot submit: " + l.itemName + " is no longer available. Remove it first."); // A2
+  }
+  for (const l of o.lines) l.lockedUnitPrice = unitPrice(l.itemName, l.size, l.addOnNames); // P5
+  o.status = "SUBMITTED";
+  shop.orders.push(o);
+  shop.draft = { number: shop.nextOrderNumber++, status: "DRAFT", lines: [] };           // O1, O2, O3
+  return o;
+}
+function moveTo(o, target) {                                                            // S3–S6
+  const cur = STATUSES.indexOf(o.status), t = STATUSES.indexOf(target);
+  if (o.status === "DRAFT") fail("Submit the order first.");
+  if (o.status === "READY") fail("Order is already ready.");
+  if (t <= cur) fail("Cannot go back.");
+  if (t > cur + 1) fail("Cannot skip a step.");
+  o.status = target;
+}
+const advance = o => moveTo(o, STATUSES[Math.min(STATUSES.indexOf(o.status) + 1, 3)]); // S2
+function findOrder(text) {                                                              // O5
+  const t = String(text).trim();
+  if (!/^\d+$/.test(t)) fail("Please enter a number.");
+  return shop.orders.find(o => o.number === Number(t)) || fail("No order with number " + t + ".");
+}
+const ready = () => shop.orders.filter(o => o.status === "READY");                     // R1, R2
+function receipt(o) {
+  const w = 34, rows = [];
+  rows.push("COFFEE SHOP".padStart((w + 11) / 2));
+  rows.push("Order #" + o.number + "   Status: " + o.status);
+  rows.push("-".repeat(w));
+  for (const l of o.lines) {
+    const left = l.quantity + " x " + l.itemName + " (" + cap(l.size) + ")";
+    rows.push(left.padEnd(w - 8) + money(lineTotal(l)).padStart(8));
+    for (const a of l.addOnNames) rows.push("    + " + a);
+    rows.push("    " + money(lineUnit(l)) + " each");
+  }
+  rows.push("-".repeat(w));
+  rows.push("TOTAL".padEnd(w - 8) + money(orderTotal(o)).padStart(8));
+  return rows.join("\n");
+}
+
+/* ===== Screen code ===== */
+const $ = id => document.getElementById(id);
+function show(page, text, ok) {
+  const m = $("msg-" + page);
+  m.textContent = text; m.className = "msg " + (ok ? "ok" : "err");
+}
+function clearMsg(page) { $("msg-" + page).textContent = ""; }
+function attempt(page, fn, okText) {
+  try { const r = fn(); renderAll(); show(page, typeof okText === "function" ? okText(r) : okText, true); }
+  catch (e) { renderAll(); show(page, e.message, false); }
+}
+
+function renderCustomer() {
+  const sel = $("c-item"), keep = sel.value;
+  sel.innerHTML = shop.menu.items.map(i =>
+    `<option value="${esc(i.name)}" class="${i.available ? "" : "unavail"}">${esc(i.name)} – ${money(i.basePrice)}${i.available ? "" : " (unavailable)"}</option>`).join("");
+  if (keep && shop.menu.items.some(i => i.name === keep)) sel.value = keep;
+
+  const keepSize = (document.querySelector("input[name=c-size]:checked") || {}).value || "SMALL";
+  $("c-sizes").innerHTML = SIZES.map(s =>
+    `<label class="inline"><input type="radio" name="c-size" value="${s}" ${s === keepSize ? "checked" : ""}> ${cap(s)} (+${money(shop.menu.extras[s])})</label>`).join("");
+
+  const keepAdd = [...document.querySelectorAll(".c-addon:checked")].map(x => x.value);
+  $("c-addons").innerHTML = shop.menu.addOns.map(a =>
+    `<label class="inline"><input type="checkbox" class="c-addon" value="${esc(a.name)}" ${keepAdd.includes(a.name) ? "checked" : ""}> ${esc(a.name)} (+${money(a.price)})</label>`).join("");
+
+  const d = shop.draft;
+  $("c-draft-title").textContent = "Your order (draft #" + d.number + ")";
+  $("c-lines").innerHTML = d.lines.length === 0
+    ? `<tr><td colspan="7" class="empty">No drinks yet. Add one on the left.</td></tr>`
+    : d.lines.map((l, i) => {
+        const avail = findItem(l.itemName).available;
+        return `<tr>
+          <td><input type="number" class="small c-qtyedit" data-i="${i}" value="${l.quantity}" style="width:60px" aria-label="Quantity for line ${i + 1}"></td>
+          <td>${esc(l.itemName)}${avail ? "" : ' <span class="unavail">(now unavailable)</span>'}</td>
+          <td>${cap(l.size)}</td>
+          <td>${l.addOnNames.map(esc).join(", ") || "–"}</td>
+          <td class="num">${money(lineUnit(l))}</td>
+          <td class="num">${money(lineTotal(l))}</td>
+          <td><button type="button" class="c-remove" data-i="${i}">Remove</button></td></tr>`;
+      }).join("");
+  $("c-total").textContent = money(orderTotal(d));
+  updatePreview();
+}
+function chosen() {
+  return {
+    item: $("c-item").value,
+    size: (document.querySelector("input[name=c-size]:checked") || {}).value || "SMALL",
+    addOns: [...document.querySelectorAll(".c-addon:checked")].map(x => x.value),
+  };
+}
+function updatePreview() {
+  const c = chosen();
+  try {
+    const u = unitPrice(c.item, c.size, c.addOns), q = Number($("c-qty").value);
+    $("c-preview").textContent = "Price: " + money(u) + " each" + (Number.isInteger(q) && q >= 1 && q <= 20 ? " → " + money(u * q) : "");
+  } catch (e) { $("c-preview").textContent = ""; }
+}
+
+function renderStaff() {
+  const f = $("s-filter").value;
+  const list = shop.orders.filter(o => f === "ALL" || o.status === f);
+  $("s-rows").innerHTML = list.length === 0
+    ? `<tr><td colspan="4" class="empty">No orders with this status.</td></tr>`
+    : list.map(o => `<tr class="clickable ${o === selectedOrder ? "selected" : ""}" data-n="${o.number}">
+        <td>#${o.number}</td><td><span class="badge b-${o.status}">${cap(o.status)}</span></td>
+        <td>${o.lines.map(l => l.quantity + "× " + esc(l.itemName)).join(", ")}</td>
+        <td class="num">${money(orderTotal(o))}</td></tr>`).join("");
+  $("s-count").textContent = ready().length;
+  $("s-sales").textContent = money(ready().reduce((s, o) => s + orderTotal(o), 0));
+}
+
+function renderMenu() {
+  $("m-items").innerHTML = shop.menu.items.map((i, k) => `<tr>
+    <td>${esc(i.name)}</td><td>${i.category}</td><td class="num">${money(i.basePrice)}</td>
+    <td><label class="inline" style="margin:0"><input type="checkbox" class="m-avail" data-k="${k}" ${i.available ? "checked" : ""}> ${i.available ? "Yes" : "No"}</label></td>
+    <td><input type="text" class="small m-newprice" data-k="${k}" placeholder="${(i.basePrice / 100).toFixed(2)}" aria-label="New price for ${esc(i.name)}">
+        <button type="button" class="m-setprice" data-k="${k}">Set</button></td></tr>`).join("");
+  $("m-sizes").innerHTML = SIZES.map(s => `<tr><td>${cap(s)}</td><td class="num">+${money(shop.menu.extras[s])}</td>
+    <td><input type="text" class="small m-newextra" data-s="${s}" placeholder="${(shop.menu.extras[s] / 100).toFixed(2)}" aria-label="New extra for ${cap(s)}">
+        <button type="button" class="m-setextra" data-s="${s}">Set</button></td></tr>`).join("");
+  $("m-addons").innerHTML = shop.menu.addOns.map((a, k) => `<tr><td>${esc(a.name)}</td><td class="num">${money(a.price)}</td>
+    <td><input type="text" class="small m-newaddon" data-k="${k}" placeholder="${(a.price / 100).toFixed(2)}" aria-label="New price for ${esc(a.name)}">
+        <button type="button" class="m-setaddon" data-k="${k}">Set</button></td></tr>`).join("");
+}
+function renderAll() { renderCustomer(); renderStaff(); renderMenu(); }
+
+/* ===== Events ===== */
+document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+  document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
+  document.querySelectorAll(".page").forEach(p => p.classList.toggle("active", p.id === "page-" + t.dataset.page));
+  renderAll(); ["customer", "staff", "menu"].forEach(clearMsg);
+}));
+
+$("c-item").addEventListener("change", updatePreview);
+$("c-qty").addEventListener("input", updatePreview);
+$("c-sizes").addEventListener("change", updatePreview);
+$("c-addons").addEventListener("change", updatePreview);
+$("c-add").addEventListener("click", () => {
+  const c = chosen();
+  attempt("customer", () => addLine(c.item, c.size, c.addOns, $("c-qty").value), "Added " + $("c-qty").value + " × " + c.item + ".");
+});
+$("c-lines").addEventListener("change", e => {
+  if (!e.target.classList.contains("c-qtyedit")) return;
+  const i = Number(e.target.dataset.i);
+  attempt("customer", () => { requireDraft(shop.draft); shop.draft.lines[i].quantity = checkQty(e.target.value); }, "Quantity changed.");
+});
+$("c-lines").addEventListener("click", e => {
+  if (!e.target.classList.contains("c-remove")) return;
+  const i = Number(e.target.dataset.i);
+  attempt("customer", () => { requireDraft(shop.draft); return shop.draft.lines.splice(i, 1)[0]; }, l => "Removed " + l.itemName + ".");
+});
+$("c-submit").addEventListener("click", () =>
+  attempt("customer", submitDraft, o => "Order #" + o.number + " submitted. Total " + money(orderTotal(o)) + ". Prices are now locked."));
+
+$("s-filter").addEventListener("change", () => { renderStaff(); clearMsg("staff"); });
+$("s-rows").addEventListener("click", e => {
+  const tr = e.target.closest("tr[data-n]"); if (!tr) return;
+  selectedOrder = shop.orders.find(o => o.number === Number(tr.dataset.n));
+  renderStaff(); clearMsg("staff");
+});
+$("s-findBtn").addEventListener("click", () =>
+  attempt("staff", () => { const o = findOrder($("s-find").value); $("s-filter").value = "ALL"; selectedOrder = o; return o; },
+          o => "Found order #" + o.number + " (" + cap(o.status) + ")."));
+$("s-find").addEventListener("keydown", e => { if (e.key === "Enter") $("s-findBtn").click(); });
+$("s-next").addEventListener("click", () =>
+  attempt("staff", () => { if (!selectedOrder) fail("Select an order first."); advance(selectedOrder); return selectedOrder; },
+          o => "Order #" + o.number + " is now " + cap(o.status) + "."));
+$("s-receipt").addEventListener("click", () => {
+  if (!selectedOrder) { show("staff", "Select an order first.", false); return; }
+  $("receipt-title").textContent = "Receipt – Order #" + selectedOrder.number;
+  $("receipt-body").textContent = receipt(selectedOrder);
+  $("receipt").showModal();
+});
+$("receipt-close").addEventListener("click", () => $("receipt").close());
+$("s-refresh").addEventListener("click", () => { renderStaff(); show("staff", "Summary refreshed.", true); });
+
+$("m-items").addEventListener("change", e => {
+  if (!e.target.classList.contains("m-avail")) return;
+  const i = shop.menu.items[Number(e.target.dataset.k)];
+  i.available = e.target.checked;
+  renderAll(); show("menu", i.name + " is now " + (i.available ? "available." : "unavailable."), true);
+});
+$("m-items").addEventListener("click", e => {
+  if (!e.target.classList.contains("m-setprice")) return;
+  const k = Number(e.target.dataset.k), i = shop.menu.items[k];
+  const input = document.querySelector(`.m-newprice[data-k="${k}"]`);
+  attempt("menu", () => { const c = parsePrice(input.value); if (c <= 0) fail("Base price must be more than $0.00."); i.basePrice = c; }, // M3
+          () => i.name + " base price is now " + money(i.basePrice) + ". Submitted orders keep their old prices.");
+});
+$("m-sizes").addEventListener("click", e => {
+  if (!e.target.classList.contains("m-setextra")) return;
+  const s = e.target.dataset.s, input = document.querySelector(`.m-newextra[data-s="${s}"]`);
+  attempt("menu", () => { const c = parsePrice(input.value); checkExtraPrice(c); shop.menu.extras[s] = c; },
+          () => cap(s) + " extra is now +" + money(shop.menu.extras[s]) + ".");
+});
+$("m-addons").addEventListener("click", e => {
+  if (!e.target.classList.contains("m-setaddon")) return;
+  const k = Number(e.target.dataset.k), a = shop.menu.addOns[k];
+  const input = document.querySelector(`.m-newaddon[data-k="${k}"]`);
+  attempt("menu", () => { const c = parsePrice(input.value); checkExtraPrice(c); a.price = c; },
+          () => a.name + " is now " + money(a.price) + ".");
+});
+$("m-add").addEventListener("click", () =>
+  attempt("menu", () => {
+    const name = checkName($("m-name").value, shop.menu.items, "item");
+    const c = parsePrice($("m-price").value);
+    if (c <= 0) fail("Base price must be more than $0.00.");
+    shop.menu.items.push({ name, category: $("m-cat").value, basePrice: c, available: true });
+    $("m-name").value = ""; $("m-price").value = ""; return name;
+  }, n => "Added " + n + " to the menu."));
+$("a-add").addEventListener("click", () =>
+  attempt("menu", () => {
+    const name = checkName($("a-name").value, shop.menu.addOns, "add-on");
+    const c = parsePrice($("a-price").value); checkExtraPrice(c);
+    shop.menu.addOns.push({ name, price: c });
+    $("a-name").value = ""; $("a-price").value = ""; return name;
+  }, n => "Added add-on " + n + "."));
+
+$("resetBtn").addEventListener("click", () => { shop = fakeData(); selectedOrder = null; renderAll(); ["customer", "staff", "menu"].forEach(clearMsg); });
+
+shop = fakeData();
+renderAll();
+</script>
+</body>
+</html>
