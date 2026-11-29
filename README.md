@@ -22,3 +22,4 @@ through the steps **submitted → preparing → ready**.
 - `docs/prototype/index.html`: clickable HTML prototype
 - `docs/04-ui-prototype.md`: what I learned from the prototype
 - `docs/images/`: screenshots of the prototype
+- `docs/next-steps.md`: my step-by-step guide until the final due date
