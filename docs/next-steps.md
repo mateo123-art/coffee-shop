@@ -23,7 +23,9 @@ Dates assume the final project is due **Mon Dec 14, 2026**. When I get the real 
 3. Read **section 3 "Rules I decided"** in `02-project-plan.md`. For each rule, say the "why" out loud in one sentence.
 4. Read **section 4** in `04-ui-prototype.md` (what I found and changed).
 5. Open `docs/prototype/index.html` and practice a short demo:
-   add a drink → show an error (Espresso in Medium) → submit → Staff tab → Next status → receipt → sales summary.
+   pick Espresso (only Small is shown) → add a drink → show an error (Mocha is unavailable) → submit → Staff tab →
+   Mark Ready → receipt → sales summary → Menu tab (turn a size off, + Add / − Subtract).
+   Note: the tagged (submitted) version still has the old design. Section 7 of the plan lists what changed after it.
 
 **Why**
 The teacher grades the files, but in Q&A they check that **I** understand my decisions.
@@ -73,8 +75,9 @@ An empty `ModelTest` with `System.out.println("Hello");` compiles and runs.
 1. `Category`, `Size`, `OrderStatus` – three small enums.
 2. `Money` – `format(int cents)` first. `parse(String text)` comes after.
 3. `AddOn` – 2 fields, constructor, getters, `setPrice`.
-4. `MenuItem` – 4 fields; the constructor calls `setBasePrice` (rule M3).
-5. `Menu` – lists, size extras, `addItem`, `addAddOn`, `findItem`, `findAddOn`, `getSizeExtra`,
+4. `MenuItem` – 5 fields (two of them are arrays: `sizePrices`, `sizeOn`); `getPrice`, `hasSize`, `getSizes`,
+   `setSizePrice` (M3), `setSizeOn` (M4), `addToAllSizes` / `subtractFromAllSizes` (M8).
+5. `Menu` – lists, `addItem`, `addAddOn`, `findItem`, `findAddOn`,
    `checkName` (M2, M7), `checkExtraPrice` (M6), `calculateUnitPrice` (P1), `checkCombination` (C1–C3), `createSample`.
 
 **Why**
@@ -85,13 +88,15 @@ Everything else uses the menu. Orders need it to find items and calculate prices
 Menu menu = Menu.createSample();
 System.out.println(Money.format(menu.calculateUnitPrice("Latte", Size.MEDIUM, new ArrayList<>(List.of("Oat Milk"))))); // expect $5.10
 ```
-Then try each bad input from the checklist (empty name, price 0, negative extra, "Latte|Hot").
+Then try each bad input from the checklist (empty name, size price 0, negative add-on price, "Latte|Hot",
+turning off Espresso's only size, subtracting $4.00 from Latte).
 Print `PASS` or `FAIL` for each, as shown in section 6 of the class design.
 
 **Tips**
 - Money is always `int` cents. `Money.format`: `"$" + (c / 100) + "." + String.format("%02d", c % 100)`.
 - Compare names with `equalsIgnoreCase`, not `==`.
-- To throw an error: `throw new IllegalArgumentException("Base price must be more than $0.00.");`
+- To throw an error: `throw new IllegalArgumentException("Price must be more than $0.00.");`
+- Size arrays: `sizePrices[size.ordinal()]`. In `subtractFromAllSizes`, check **all** sizes in a first loop, then subtract in a second loop.
   Copy the **exact** message text from the plan.
 
 **Done when** all menu tests print PASS.
@@ -105,7 +110,7 @@ Print `PASS` or `FAIL` for each, as shown in section 6 of the class design.
 1. `OrderLine` – fields, the normal constructor, `setQuantity` (Q1), `lockPrice` (P5), `isLocked`,
    `getUnitPrice(Menu)` (P4), `getLinePrice(Menu)` (P2).
 2. `Order` – `requireDraft` (O4) first, then `addLine` (A1 + calls `checkCombination`), `changeQuantity`,
-   `removeLine`, `getTotal` (P3), `submit` (O4, E1, A2, P5), `moveTo` (S3–S6), `advance` (S2), `buildReceipt`.
+   `removeLine`, `getTotal` (P3), `submit` (O4, E1, A2, P5), `moveTo` (S2–S6), `buildReceipt`.
 3. Add the two **load constructors** too (they are needed in Step 5).
 
 **Why**
@@ -113,9 +118,10 @@ This is the heart of the project: requirements 2 and 3. Most of my rules live he
 
 **How to test** – the most important tests:
 - 2 × Latte Medium Oat Milk → total `1020`.
-- Submit, then `menu.findItem("Latte").setBasePrice(999)` → the order total is **still** `1020`. (This proves P5.)
+- Submit, then `menu.findItem("Latte").setSizePrice(Size.MEDIUM, 999)` → the order total is **still** `1020`. (This proves P5.)
 - After submit, `changeQuantity` → error "This order is submitted and cannot be changed."
-- `moveTo(READY)` from SUBMITTED → "Cannot skip a step."
+- `moveTo(READY)` from SUBMITTED → works (skipping is allowed). `moveTo(PREPARING)` on a PREPARING order → "Order is already preparing."
+- `addLine(menu, "Espresso", Size.MEDIUM, …)` → "Espresso does not come in Medium."
 
 **Tips**
 - In `addLine`, **check first, add last**. If a check fails, nothing must change.
@@ -131,14 +137,14 @@ This is the heart of the project: requirements 2 and 3. Most of my rules live he
 
 **What to do**
 `CoffeeShop` – constructor, `startNewDraft` (O1–O3), `submitDraft`, `findOrder` (O5), `filterByStatus`,
-`advanceOrder`, `countCompleted` and `getSalesTotal` (R1–R3), and the getters.
+`changeOrderStatus`, `countCompleted` and `getSalesTotal` (R1–R3), and the getters.
 
 **Why**
 The Swing screens will talk **only** to `CoffeeShop`. This keeps the UI simple: one object to call.
 
 **How to test**
 - Submit 3 orders. Check that the numbers are 1001, 1002, 1003.
-- Advance two of them to READY. `countCompleted()` → 2. Call it again → still 2 (R2: counted fresh, not added up).
+- Move one to PREPARING then READY, and one straight to READY. `countCompleted()` → 2. Call it again → still 2 (R2: counted fresh, not added up).
 - `findOrder(draft number)` → error (O5). `filterByStatus(null)` → all submitted orders.
 
 **Tip**
@@ -186,7 +192,7 @@ Requirement 6. Without it, all orders are lost when the app closes.
    The Menu tab is the easiest, so I start there.
 2. **Thu – `CustomerPanel`:** `JComboBox` for drinks, `JRadioButton` for sizes, `JCheckBox` for add-ons,
    `JTextField` for quantity, `JTable` for the draft, and the Add / Remove / Submit buttons.
-3. **Fri – `StaffPanel`:** filter combo box, find box, queue `JTable`, Next status, receipt dialog, sales summary.
+3. **Fri – `StaffPanel`:** filter combo box, find box, queue `JTable`, Mark Preparing / Mark Ready buttons, receipt dialog, sales summary.
 
 Use the prototype (`docs/prototype/index.html`) as my picture of each screen.
 

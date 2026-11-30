@@ -60,6 +60,8 @@
   dialog pre { margin: 0; padding: 12px 16px; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; white-space: pre; }
   dialog .dfoot { padding: 8px 12px; border-top: 1px solid var(--line); text-align: right; }
   .empty { color: var(--muted); text-align: center; padding: 14px; }
+  .off { color: var(--muted); font-style: italic; }
+  input.tiny { width: 64px; }
   @media (max-width: 800px) { .cols, .cols-2 { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -132,9 +134,10 @@
           <thead><tr><th>Order #</th><th>Status</th><th>Drinks</th><th class="num">Total</th></tr></thead>
           <tbody id="s-rows"></tbody>
         </table>
-        <p class="hint">Click a row to select it.</p>
+        <p class="hint">Click a row to select it. An order can go from Submitted straight to Ready.</p>
         <div class="row">
-          <button class="primary" id="s-next" type="button">Next status ▶</button>
+          <button class="primary" id="s-prep" type="button">Mark Preparing</button>
+          <button class="primary" id="s-ready" type="button">Mark Ready</button>
           <button id="s-receipt" type="button">View receipt</button>
         </div>
       </fieldset>
@@ -157,27 +160,38 @@
     <fieldset>
       <legend>Menu items</legend>
       <table>
-        <thead><tr><th>Name</th><th>Category</th><th class="num">Base price (Small)</th><th>Available</th><th>New base price</th></tr></thead>
+        <thead><tr><th>Name</th><th>Category</th><th>Available</th><th class="num">Small</th><th class="num">Medium</th><th class="num">Large</th></tr></thead>
         <tbody id="m-items"></tbody>
       </table>
+      <p class="hint">Click a row to change its sizes and prices below.</p>
       <div class="row">
         <strong>Add item:</strong>
         <input id="m-name" type="text" placeholder="Name" aria-label="New item name">
         <select id="m-cat" style="width:auto" aria-label="New item category">
           <option>COFFEE</option><option>ESPRESSO</option><option>TEA</option>
         </select>
-        <input id="m-price" type="text" class="small" placeholder="3.50" aria-label="New item base price">
+        <input id="m-pS" type="text" class="tiny" placeholder="Small" aria-label="New item Small price">
+        <input id="m-pM" type="text" class="tiny" placeholder="Medium" aria-label="New item Medium price">
+        <input id="m-pL" type="text" class="tiny" placeholder="Large" aria-label="New item Large price">
         <button id="m-add" type="button">Add item</button>
       </div>
+      <p class="hint">Leave a size box empty if the drink does not come in that size.</p>
     </fieldset>
 
     <div class="cols-2">
       <fieldset>
-        <legend>Size extras</legend>
+        <legend id="m-edit-title">Sizes and prices</legend>
         <table>
-          <thead><tr><th>Size</th><th class="num">Extra</th><th>New extra</th></tr></thead>
+          <thead><tr><th>Size</th><th>On</th><th class="num">Price</th><th>New price</th></tr></thead>
           <tbody id="m-sizes"></tbody>
         </table>
+        <p class="hint">A size that is turned off keeps its price for later.</p>
+        <div class="row">
+          <label for="m-amount" style="margin:0">Change all sizes that are on by</label>
+          <input id="m-amount" type="text" class="tiny" placeholder="0.25">
+          <button id="m-plus" type="button">+ Add</button>
+          <button id="m-minus" type="button">− Subtract</button>
+        </div>
       </fieldset>
       <fieldset>
         <legend>Add-ons</legend>
@@ -205,21 +219,26 @@
 /* ===== Fake model: follows the rules in 02-project-plan.md ===== */
 const SIZES = ["SMALL", "MEDIUM", "LARGE"];
 const STATUSES = ["DRAFT", "SUBMITTED", "PREPARING", "READY"];
-let shop, selectedOrder = null;
+let shop, selectedOrder = null, selectedItem = "Latte";
 
 function fakeData() {
+  // Each drink has its own price for each size (0 = no price yet) and its own sizes on/off (M4).
+  const item = (name, category, s, m, l, available) => ({
+    name, category, available,
+    prices: { SMALL: s, MEDIUM: m, LARGE: l },
+    on: { SMALL: s > 0, MEDIUM: m > 0, LARGE: l > 0 },
+  });
   const menu = {
     items: [
-      { name: "Latte", category: "COFFEE", basePrice: 400, available: true },
-      { name: "Mocha", category: "COFFEE", basePrice: 450, available: false },
-      { name: "Espresso", category: "ESPRESSO", basePrice: 300, available: true },
-      { name: "Green Tea", category: "TEA", basePrice: 325, available: true },
+      item("Latte", "COFFEE", 400, 450, 500, true),
+      item("Mocha", "COFFEE", 450, 500, 550, false),
+      item("Espresso", "ESPRESSO", 300, 0, 0, true),
+      item("Green Tea", "TEA", 325, 375, 425, true),
     ],
     addOns: [
       { name: "Extra Shot", price: 75 }, { name: "Oat Milk", price: 60 },
       { name: "Vanilla Syrup", price: 50 }, { name: "Whipped Cream", price: 40 },
     ],
-    extras: { SMALL: 0, MEDIUM: 50, LARGE: 100 },
   };
   const line = (itemName, category, size, addOnNames, quantity, locked) =>
     ({ itemName, category, size, addOnNames, quantity, lockedUnitPrice: locked });
@@ -248,8 +267,9 @@ function findItem(name) {
 function findAddOn(name) {
   return shop.menu.addOns.find(a => a.name.toLowerCase() === name.toLowerCase()) || fail("No add-on called " + name + ".");
 }
-function unitPrice(itemName, size, addOnNames) {                    // P1
-  let p = findItem(itemName).basePrice + shop.menu.extras[size];
+const offeredSizes = item => SIZES.filter(s => item.on[s]);                // M4
+function unitPrice(itemName, size, addOnNames) {                          // P1
+  let p = findItem(itemName).prices[size];
   for (const n of addOnNames) p += findAddOn(n).price;
   return p;
 }
@@ -262,11 +282,12 @@ function checkQty(text) {                                            // Q1
   if (!Number.isInteger(q) || q < 1 || q > 20) fail("Quantity must be from 1 to 20.");
   return q;
 }
-function parsePrice(text) {
+function parsePrice(text) {                                          // I1
   const t = String(text).trim().replace(/^\$/, "");
   if (!/^-?\d+(\.\d{1,2})?$/.test(t)) fail("Please enter a price like 4.50.");
   return Math.round(Number(t) * 100);
 }
+function checkPrice(c) { if (c <= 0) fail("Price must be more than $0.00."); }            // M3
 function checkExtraPrice(c) { if (c < 0) fail("Price cannot be negative."); }            // M6
 function checkName(name, list, kind) {                                                      // M2, M7
   name = name.trim();
@@ -275,6 +296,26 @@ function checkName(name, list, kind) {                                          
   if (list.some(x => x.name.toLowerCase() === name.toLowerCase())) fail("An " + kind + " with this name already exists.");
   return name;
 }
+
+/* --- Menu: sizes and prices for one drink (M3, M4, M8) --- */
+function setSizePrice(item, size, cents) { checkPrice(cents); item.prices[size] = cents; }  // M3
+function setSizeOn(item, size, on) {                                                         // M4
+  if (on && item.prices[size] === 0) fail("Set a price for " + cap(size) + " first.");
+  if (!on && item.on[size] && offeredSizes(item).length === 1) fail("A drink needs at least one size.");
+  item.on[size] = on;
+}
+function addToAllSizes(item, cents) {                                                        // M8
+  if (cents <= 0) fail("Amount must be more than $0.00.");
+  for (const s of offeredSizes(item)) item.prices[s] += cents;
+}
+function subtractFromAllSizes(item, cents) {                                                 // M8
+  if (cents <= 0) fail("Amount must be more than $0.00.");
+  for (const s of offeredSizes(item)) {          // check every size first: all or nothing
+    if (item.prices[s] - cents <= 0) fail("Cannot subtract " + money(cents) + ": " + cap(s) + " would be $0.00 or less.");
+  }
+  for (const s of offeredSizes(item)) item.prices[s] -= cents;
+}
+
 function requireDraft(o) { if (o.status !== "DRAFT") fail("This order is submitted and cannot be changed."); } // O4
 
 function addLine(itemName, size, addOnNames, qtyText) {
@@ -282,7 +323,7 @@ function addLine(itemName, size, addOnNames, qtyText) {
   requireDraft(o);
   const item = findItem(itemName);
   if (!item.available) fail("Sorry, " + item.name + " is not available right now.");     // A1
-  if (item.category === "ESPRESSO" && size !== "SMALL") fail("Espresso drinks come in Small only."); // C1
+  if (!item.on[size]) fail(item.name + " does not come in " + cap(size) + ".");          // C1
   if (item.category === "TEA" && addOnNames.includes("Extra Shot")) fail("Tea drinks cannot have Extra Shot."); // C2
   if (new Set(addOnNames).size !== addOnNames.length) fail("Each add-on can be added only once."); // C3
   const qty = checkQty(qtyText);
@@ -292,8 +333,10 @@ function submitDraft() {
   const o = shop.draft;
   if (o.status !== "DRAFT") fail("This order is already submitted.");                   // O4
   if (o.lines.length === 0) fail("Add at least one drink before you submit.");           // E1
-  for (const l of o.lines) {
-    if (!findItem(l.itemName).available) fail("Cannot submit: " + l.itemName + " is no longer available. Remove it first."); // A2
+  for (const l of o.lines) {                                                              // A2
+    const item = findItem(l.itemName);
+    if (!item.available) fail("Cannot submit: " + l.itemName + " is no longer available. Remove it first.");
+    if (!item.on[l.size]) fail("Cannot submit: " + cap(l.size) + " " + l.itemName + " is no longer available. Remove it first.");
   }
   for (const l of o.lines) l.lockedUnitPrice = unitPrice(l.itemName, l.size, l.addOnNames); // P5
   o.status = "SUBMITTED";
@@ -301,15 +344,14 @@ function submitDraft() {
   shop.draft = { number: shop.nextOrderNumber++, status: "DRAFT", lines: [] };           // O1, O2, O3
   return o;
 }
-function moveTo(o, target) {                                                            // S3–S6
+function moveTo(o, target) {                                                            // S2–S6
   const cur = STATUSES.indexOf(o.status), t = STATUSES.indexOf(target);
-  if (o.status === "DRAFT") fail("Submit the order first.");
-  if (o.status === "READY") fail("Order is already ready.");
-  if (t <= cur) fail("Cannot go back.");
-  if (t > cur + 1) fail("Cannot skip a step.");
-  o.status = target;
+  if (o.status === "DRAFT") fail("Submit the order first.");                            // S6
+  if (o.status === "READY") fail("Order is already ready.");                            // S5
+  if (t === cur) fail("Order is already " + target.toLowerCase() + ".");                // S3
+  if (t < cur) fail("Cannot go back.");                                                 // S4
+  o.status = target;                                                                    // S2: skipping PREPARING is allowed
 }
-const advance = o => moveTo(o, STATUSES[Math.min(STATUSES.indexOf(o.status) + 1, 3)]); // S2
 function findOrder(text) {                                                              // O5
   const t = String(text).trim();
   if (!/^\d+$/.test(t)) fail("Please enter a number.");
@@ -347,12 +389,9 @@ function attempt(page, fn, okText) {
 function renderCustomer() {
   const sel = $("c-item"), keep = sel.value;
   sel.innerHTML = shop.menu.items.map(i =>
-    `<option value="${esc(i.name)}" class="${i.available ? "" : "unavail"}">${esc(i.name)} – ${money(i.basePrice)}${i.available ? "" : " (unavailable)"}</option>`).join("");
+    `<option value="${esc(i.name)}" class="${i.available ? "" : "unavail"}">${esc(i.name)}${i.available ? "" : " (unavailable)"}</option>`).join("");
   if (keep && shop.menu.items.some(i => i.name === keep)) sel.value = keep;
-
-  const keepSize = (document.querySelector("input[name=c-size]:checked") || {}).value || "SMALL";
-  $("c-sizes").innerHTML = SIZES.map(s =>
-    `<label class="inline"><input type="radio" name="c-size" value="${s}" ${s === keepSize ? "checked" : ""}> ${cap(s)} (+${money(shop.menu.extras[s])})</label>`).join("");
+  renderSizeChoices();
 
   const keepAdd = [...document.querySelectorAll(".c-addon:checked")].map(x => x.value);
   $("c-addons").innerHTML = shop.menu.addOns.map(a =>
@@ -363,10 +402,11 @@ function renderCustomer() {
   $("c-lines").innerHTML = d.lines.length === 0
     ? `<tr><td colspan="7" class="empty">No drinks yet. Add one on the left.</td></tr>`
     : d.lines.map((l, i) => {
-        const avail = findItem(l.itemName).available;
+        const item = findItem(l.itemName);
+        const note = !item.available ? "(now unavailable)" : !item.on[l.size] ? "(size now unavailable)" : "";
         return `<tr>
           <td><input type="number" class="small c-qtyedit" data-i="${i}" value="${l.quantity}" style="width:60px" aria-label="Quantity for line ${i + 1}"></td>
-          <td>${esc(l.itemName)}${avail ? "" : ' <span class="unavail">(now unavailable)</span>'}</td>
+          <td>${esc(l.itemName)}${note ? ' <span class="unavail">' + note + "</span>" : ""}</td>
           <td>${cap(l.size)}</td>
           <td>${l.addOnNames.map(esc).join(", ") || "–"}</td>
           <td class="num">${money(lineUnit(l))}</td>
@@ -375,6 +415,14 @@ function renderCustomer() {
       }).join("");
   $("c-total").textContent = money(orderTotal(d));
   updatePreview();
+}
+/* Only the sizes the picked drink has are shown (M4). */
+function renderSizeChoices() {
+  const item = findItem($("c-item").value), sizes = offeredSizes(item);
+  let keep = (document.querySelector("input[name=c-size]:checked") || {}).value;
+  if (!sizes.includes(keep)) keep = sizes[0];
+  $("c-sizes").innerHTML = sizes.map(s =>
+    `<label class="inline"><input type="radio" name="c-size" value="${s}" ${s === keep ? "checked" : ""}> ${cap(s)} – ${money(item.prices[s])}</label>`).join("");
 }
 function chosen() {
   return {
@@ -404,15 +452,26 @@ function renderStaff() {
   $("s-sales").textContent = money(ready().reduce((s, o) => s + orderTotal(o), 0));
 }
 
+function sizeCell(i, s) {
+  if (i.on[s]) return money(i.prices[s]);
+  return i.prices[s] > 0 ? `<span class="off">off (${money(i.prices[s])})</span>` : `<span class="off">–</span>`;
+}
 function renderMenu() {
-  $("m-items").innerHTML = shop.menu.items.map((i, k) => `<tr>
-    <td>${esc(i.name)}</td><td>${i.category}</td><td class="num">${money(i.basePrice)}</td>
-    <td><label class="inline" style="margin:0"><input type="checkbox" class="m-avail" data-k="${k}" ${i.available ? "checked" : ""}> ${i.available ? "Yes" : "No"}</label></td>
-    <td><input type="text" class="small m-newprice" data-k="${k}" placeholder="${(i.basePrice / 100).toFixed(2)}" aria-label="New price for ${esc(i.name)}">
-        <button type="button" class="m-setprice" data-k="${k}">Set</button></td></tr>`).join("");
-  $("m-sizes").innerHTML = SIZES.map(s => `<tr><td>${cap(s)}</td><td class="num">+${money(shop.menu.extras[s])}</td>
-    <td><input type="text" class="small m-newextra" data-s="${s}" placeholder="${(shop.menu.extras[s] / 100).toFixed(2)}" aria-label="New extra for ${cap(s)}">
-        <button type="button" class="m-setextra" data-s="${s}">Set</button></td></tr>`).join("");
+  if (!shop.menu.items.some(i => i.name === selectedItem)) selectedItem = shop.menu.items[0].name;
+  $("m-items").innerHTML = shop.menu.items.map((i, k) => `<tr class="clickable ${i.name === selectedItem ? "selected" : ""}" data-k="${k}">
+    <td>${esc(i.name)}</td><td>${i.category}</td>
+    <td><label class="inline" style="margin:0 8px 0 0"><input type="radio" name="avail-${k}" class="m-avail" data-k="${k}" value="yes" ${i.available ? "checked" : ""}> Yes</label>
+        <label class="inline" style="margin:0"><input type="radio" name="avail-${k}" class="m-avail" data-k="${k}" value="no" ${i.available ? "" : "checked"}> No</label></td>
+    ${SIZES.map(s => `<td class="num">${sizeCell(i, s)}</td>`).join("")}</tr>`).join("");
+
+  const it = findItem(selectedItem);
+  $("m-edit-title").textContent = "Sizes and prices: " + it.name;
+  $("m-sizes").innerHTML = SIZES.map(s => `<tr><td>${cap(s)}</td>
+    <td><input type="checkbox" class="m-on" data-s="${s}" ${it.on[s] ? "checked" : ""} aria-label="${cap(s)} is on"></td>
+    <td class="num">${it.prices[s] > 0 ? money(it.prices[s]) : "–"}</td>
+    <td><input type="text" class="tiny m-newprice" data-s="${s}" placeholder="${it.prices[s] > 0 ? (it.prices[s] / 100).toFixed(2) : "4.50"}" aria-label="New ${cap(s)} price">
+        <button type="button" class="m-setprice" data-s="${s}">Set</button></td></tr>`).join("");
+
   $("m-addons").innerHTML = shop.menu.addOns.map((a, k) => `<tr><td>${esc(a.name)}</td><td class="num">${money(a.price)}</td>
     <td><input type="text" class="small m-newaddon" data-k="${k}" placeholder="${(a.price / 100).toFixed(2)}" aria-label="New price for ${esc(a.name)}">
         <button type="button" class="m-setaddon" data-k="${k}">Set</button></td></tr>`).join("");
@@ -426,7 +485,7 @@ document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () =>
   renderAll(); ["customer", "staff", "menu"].forEach(clearMsg);
 }));
 
-$("c-item").addEventListener("change", updatePreview);
+$("c-item").addEventListener("change", () => { renderSizeChoices(); updatePreview(); });
 $("c-qty").addEventListener("input", updatePreview);
 $("c-sizes").addEventListener("change", updatePreview);
 $("c-addons").addEventListener("change", updatePreview);
@@ -457,9 +516,12 @@ $("s-findBtn").addEventListener("click", () =>
   attempt("staff", () => { const o = findOrder($("s-find").value); $("s-filter").value = "ALL"; selectedOrder = o; return o; },
           o => "Found order #" + o.number + " (" + cap(o.status) + ")."));
 $("s-find").addEventListener("keydown", e => { if (e.key === "Enter") $("s-findBtn").click(); });
-$("s-next").addEventListener("click", () =>
-  attempt("staff", () => { if (!selectedOrder) fail("Select an order first."); advance(selectedOrder); return selectedOrder; },
-          o => "Order #" + o.number + " is now " + cap(o.status) + "."));
+function markStatus(target) {
+  attempt("staff", () => { if (!selectedOrder) fail("Select an order first."); moveTo(selectedOrder, target); return selectedOrder; }, // I3
+          o => "Order #" + o.number + " is now " + cap(o.status) + ".");
+}
+$("s-prep").addEventListener("click", () => markStatus("PREPARING"));
+$("s-ready").addEventListener("click", () => markStatus("READY"));
 $("s-receipt").addEventListener("click", () => {
   if (!selectedOrder) { show("staff", "Select an order first.", false); return; }
   $("receipt-title").textContent = "Receipt – Order #" + selectedOrder.number;
@@ -472,22 +534,34 @@ $("s-refresh").addEventListener("click", () => { renderStaff(); show("staff", "S
 $("m-items").addEventListener("change", e => {
   if (!e.target.classList.contains("m-avail")) return;
   const i = shop.menu.items[Number(e.target.dataset.k)];
-  i.available = e.target.checked;
+  i.available = e.target.value === "yes";
   renderAll(); show("menu", i.name + " is now " + (i.available ? "available." : "unavailable."), true);
 });
 $("m-items").addEventListener("click", e => {
-  if (!e.target.classList.contains("m-setprice")) return;
-  const k = Number(e.target.dataset.k), i = shop.menu.items[k];
-  const input = document.querySelector(`.m-newprice[data-k="${k}"]`);
-  attempt("menu", () => { const c = parsePrice(input.value); if (c <= 0) fail("Base price must be more than $0.00."); i.basePrice = c; }, // M3
-          () => i.name + " base price is now " + money(i.basePrice) + ". Submitted orders keep their old prices.");
+  if (e.target.closest("label, input")) return;          // clicking Yes / No does not select the row
+  const tr = e.target.closest("tr[data-k]"); if (!tr) return;
+  selectedItem = shop.menu.items[Number(tr.dataset.k)].name;
+  renderMenu(); clearMsg("menu");
+});
+$("m-sizes").addEventListener("change", e => {
+  if (!e.target.classList.contains("m-on")) return;
+  const it = findItem(selectedItem), s = e.target.dataset.s, on = e.target.checked;
+  attempt("menu", () => setSizeOn(it, s, on), () => it.name + " " + cap(s) + " is now " + (on ? "on." : "off."));
 });
 $("m-sizes").addEventListener("click", e => {
-  if (!e.target.classList.contains("m-setextra")) return;
-  const s = e.target.dataset.s, input = document.querySelector(`.m-newextra[data-s="${s}"]`);
-  attempt("menu", () => { const c = parsePrice(input.value); checkExtraPrice(c); shop.menu.extras[s] = c; },
-          () => cap(s) + " extra is now +" + money(shop.menu.extras[s]) + ".");
+  if (!e.target.classList.contains("m-setprice")) return;
+  const it = findItem(selectedItem), s = e.target.dataset.s;
+  const input = document.querySelector(`.m-newprice[data-s="${s}"]`);
+  attempt("menu", () => setSizePrice(it, s, parsePrice(input.value)),
+          () => it.name + " " + cap(s) + " is now " + money(it.prices[s]) + ". Submitted orders keep their old prices.");
 });
+function changeAll(fn, word) {
+  const it = findItem(selectedItem);
+  attempt("menu", () => { const c = parsePrice($("m-amount").value); fn(it, c); $("m-amount").value = ""; return c; },
+          c => word + " " + money(c) + " " + (word === "Added" ? "to" : "from") + " every size of " + it.name + " that is on.");
+}
+$("m-plus").addEventListener("click", () => changeAll(addToAllSizes, "Added"));
+$("m-minus").addEventListener("click", () => changeAll(subtractFromAllSizes, "Subtracted"));
 $("m-addons").addEventListener("click", e => {
   if (!e.target.classList.contains("m-setaddon")) return;
   const k = Number(e.target.dataset.k), a = shop.menu.addOns[k];
@@ -498,10 +572,19 @@ $("m-addons").addEventListener("click", e => {
 $("m-add").addEventListener("click", () =>
   attempt("menu", () => {
     const name = checkName($("m-name").value, shop.menu.items, "item");
-    const c = parsePrice($("m-price").value);
-    if (c <= 0) fail("Base price must be more than $0.00.");
-    shop.menu.items.push({ name, category: $("m-cat").value, basePrice: c, available: true });
-    $("m-name").value = ""; $("m-price").value = ""; return name;
+    const box = { SMALL: "m-pS", MEDIUM: "m-pM", LARGE: "m-pL" };
+    const prices = {}, on = {};
+    for (const s of SIZES) {                       // an empty box means the drink does not come in that size
+      const text = $(box[s]).value.trim();
+      prices[s] = text === "" ? 0 : parsePrice(text);
+      if (text !== "") checkPrice(prices[s]);      // M3
+      on[s] = prices[s] > 0;
+    }
+    if (!SIZES.some(s => on[s])) fail("A drink needs at least one size.");   // M4
+    shop.menu.items.push({ name, category: $("m-cat").value, prices, on, available: true });
+    selectedItem = name;
+    for (const id of ["m-name", "m-pS", "m-pM", "m-pL"]) $(id).value = "";
+    return name;
   }, n => "Added " + n + " to the menu."));
 $("a-add").addEventListener("click", () =>
   attempt("menu", () => {
@@ -511,26 +594,33 @@ $("a-add").addEventListener("click", () =>
     $("a-name").value = ""; $("a-price").value = ""; return name;
   }, n => "Added add-on " + n + "."));
 
-$("resetBtn").addEventListener("click", () => { shop = fakeData(); selectedOrder = null; renderAll(); ["customer", "staff", "menu"].forEach(clearMsg); });
+$("resetBtn").addEventListener("click", () => { shop = fakeData(); selectedOrder = null; selectedItem = "Latte"; renderAll(); ["customer", "staff", "menu"].forEach(clearMsg); });
 
 shop = fakeData();
 renderAll();
 
-/* Open a tab from the link, e.g. index.html#staff. "#customer-error" shows an error example. */
+/* Open a tab from the link, e.g. index.html#staff or index.html#menu.
+   "#customer-error" shows an error example; "#customer-espresso" shows that Espresso has only Small. */
 (function openFromHash() {
   const h = location.hash.slice(1);
   const tab = document.querySelector('.tab[data-page="' + h.split("-")[0] + '"]');
   if (tab) tab.click();
   if (h === "customer-error") {
-    $("c-item").value = "Espresso";
-    document.querySelector('input[name=c-size][value="MEDIUM"]').checked = true;
+    $("c-item").value = "Mocha"; renderSizeChoices(); updatePreview();
     $("c-add").click();
+  }
+  if (h === "customer-espresso") {
+    $("c-item").value = "Espresso"; renderSizeChoices(); updatePreview();
   }
   if (h === "staff") {
     selectedOrder = shop.orders[0]; renderStaff();
     $("receipt-title").textContent = "Receipt – Order #1001";
     $("receipt-body").textContent = receipt(selectedOrder);
     $("receipt").showModal();
+  }
+  if (h === "menu") {
+    findItem("Latte").on.LARGE = false; renderAll();
+    show("menu", "Latte Large is now off.", true);
   }
 })();
 </script>
