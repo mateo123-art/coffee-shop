@@ -2,7 +2,6 @@ package ui;
 
 import data.DataStore;
 import java.awt.BorderLayout;
-import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridLayout;
@@ -13,7 +12,6 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
@@ -28,7 +26,7 @@ public class StaffPanel extends JPanel {
     private CoffeeShop shop;
     private DataStore store;
 
-    private JLabel message = new JLabel(" ");
+    private JLabel message = Style.messageBar();
     private JComboBox<String> filterBox = new JComboBox<>(new String[] {"All", "Submitted", "Preparing", "Ready"});
     private JTextField findField = new JTextField(6);
     private DefaultTableModel tableModel = new DefaultTableModel(
@@ -42,11 +40,9 @@ public class StaffPanel extends JPanel {
     public StaffPanel(CoffeeShop shop, DataStore store) {
         this.shop = shop;
         this.store = store;
-        setLayout(new BorderLayout(10, 10));
-        setBorder(BorderFactory.createEmptyBorder(10, 10, 10, 10));
+        setLayout(new BorderLayout(14, 14));
+        setBorder(BorderFactory.createEmptyBorder(14, 16, 16, 16));
 
-        message.setOpaque(true);
-        message.setBorder(BorderFactory.createEmptyBorder(6, 8, 6, 8));
         add(message, BorderLayout.NORTH);
         add(buildQueuePanel(), BorderLayout.CENTER);
         add(buildSummaryPanel(), BorderLayout.EAST);
@@ -57,30 +53,30 @@ public class StaffPanel extends JPanel {
     // ---------------- Building the screen ----------------
 
     private JPanel buildQueuePanel() {
-        JPanel panel = new JPanel(new BorderLayout(5, 5));
-        panel.setBorder(BorderFactory.createTitledBorder("Order queue"));
+        JPanel queue = new JPanel(new BorderLayout(0, 8));
 
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         JButton findButton = new JButton("Find");
-        top.add(new JLabel("Show:"));
+        top.add(Style.hint("Show"));
         top.add(filterBox);
-        top.add(new JLabel("    Find order #"));
+        top.add(Style.hint("     Find order #"));
         top.add(findField);
         top.add(findButton);
-        panel.add(top, BorderLayout.NORTH);
+        queue.add(top, BorderLayout.NORTH);
+        queue.add(Style.table(table), BorderLayout.CENTER);
 
-        table.setDefaultEditor(Object.class, null);   // read-only
-        panel.add(new JScrollPane(table), BorderLayout.CENTER);
-
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
         JButton preparingButton = new JButton("Mark Preparing");
         JButton readyButton = new JButton("Mark Ready");
         JButton receiptButton = new JButton("View receipt");
         buttons.add(preparingButton);
         buttons.add(readyButton);
         buttons.add(receiptButton);
-        buttons.add(new JLabel("Click a row to select it. A Submitted order can go straight to Ready."));
-        panel.add(buttons, BorderLayout.SOUTH);
+        buttons.add(Style.hint("  Click a row to select it. A Submitted order can go straight to Ready."));
+        queue.add(buttons, BorderLayout.SOUTH);
+
+        JPanel panel = Style.card("Order queue");
+        panel.add(queue, BorderLayout.CENTER);
 
         filterBox.addActionListener(e -> refresh());
         findButton.addActionListener(e -> findOrder());
@@ -92,21 +88,22 @@ public class StaffPanel extends JPanel {
     }
 
     private JPanel buildSummaryPanel() {
-        JPanel panel = new JPanel(new BorderLayout());
-        panel.setBorder(BorderFactory.createTitledBorder("Sales summary"));
+        JPanel panel = Style.card("Sales summary");
 
-        JPanel grid = new JPanel(new GridLayout(4, 1, 5, 5));
-        completedLabel.setFont(completedLabel.getFont().deriveFont(Font.BOLD, 14f));
-        salesLabel.setFont(salesLabel.getFont().deriveFont(Font.BOLD, 14f));
+        JPanel grid = new JPanel(new GridLayout(4, 1, 6, 6));
+        completedLabel.setFont(Style.BIG);
+        salesLabel.setFont(Style.BIG);
         grid.add(completedLabel);
         grid.add(salesLabel);
-        grid.add(new JLabel("Counted fresh from the READY orders every time."));
+        grid.add(Style.hint("Counted fresh from READY orders."));
         JButton refreshButton = new JButton("Refresh summary");
         grid.add(refreshButton);
-        panel.add(grid, BorderLayout.NORTH);
+        panel.add(grid, BorderLayout.CENTER);
+        JPanel holder = new JPanel(new BorderLayout());   // keeps the card at its natural height
+        holder.add(panel, BorderLayout.NORTH);
 
         refreshButton.addActionListener(e -> refresh());
-        return panel;
+        return holder;
     }
 
     // ---------------- Refresh ----------------
@@ -129,8 +126,8 @@ public class StaffPanel extends JPanel {
         selectOrder(selectedNumber);
 
         // R1, R2: asked fresh from the shop each time, never kept in a field here.
-        completedLabel.setText("Completed orders (READY): " + shop.countCompleted());
-        salesLabel.setText("Sales total: " + Money.format(shop.getSalesTotal()));
+        completedLabel.setText("Completed orders:  " + shop.countCompleted());
+        salesLabel.setText("Sales total:  " + Money.format(shop.getSalesTotal()));
     }
 
     /** "All" -> null (every order), otherwise the status picked in the list. */
@@ -175,10 +172,10 @@ public class StaffPanel extends JPanel {
             Order order = getSelectedOrder();
             shop.changeOrderStatus(order.getNumber(), target);
             store.save(shop);
-            showSuccess("Order #" + order.getNumber() + " is now " + target + ".");
+            Style.showSuccess(message, "Order #" + order.getNumber() + " is now " + target + ".");
             refresh();
         } catch (RuntimeException e) {
-            showError(e.getMessage());
+            Style.showError(message, e.getMessage());
         }
     }
 
@@ -194,9 +191,9 @@ public class StaffPanel extends JPanel {
             filterBox.setSelectedIndex(0);           // show All, so the found order is in the table
             refresh();
             selectOrder(order.getNumber());
-            showSuccess("Found order #" + order.getNumber() + " (" + order.getStatus() + ").");
+            Style.showSuccess(message, "Found order #" + order.getNumber() + " (" + order.getStatus() + ").");
         } catch (RuntimeException e) {
-            showError(e.getMessage());
+            Style.showError(message, e.getMessage());
         }
     }
 
@@ -205,11 +202,12 @@ public class StaffPanel extends JPanel {
             Order order = getSelectedOrder();
             JTextArea area = new JTextArea(order.buildReceipt(shop.getMenu()));
             area.setEditable(false);
-            area.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 13));
+            area.setFont(new Font("Menlo", Font.PLAIN, 13));   // the Mac's fixed-width font, so prices line up
+            area.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
             JOptionPane.showMessageDialog(this, area, "Receipt – Order #" + order.getNumber(),
                     JOptionPane.PLAIN_MESSAGE);
         } catch (RuntimeException e) {
-            showError(e.getMessage());
+            Style.showError(message, e.getMessage());
         }
     }
 
@@ -220,17 +218,5 @@ public class StaffPanel extends JPanel {
             throw new IllegalArgumentException("Select an order first.");
         }
         return shown.get(row);
-    }
-
-    private void showError(String text) {
-        message.setText(text);
-        message.setForeground(new Color(150, 20, 20));
-        message.setBackground(new Color(253, 232, 232));
-    }
-
-    private void showSuccess(String text) {
-        message.setText(text);
-        message.setForeground(new Color(30, 100, 40));
-        message.setBackground(new Color(232, 245, 233));
     }
 }

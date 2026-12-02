@@ -16,6 +16,8 @@ import model.CoffeeShop;
 public class CoffeeShopApp {
 
     public static void main(String[] args) {
+        Style.useMacLook();   // Aqua, the Mac system font, soft colors. Must run before any window is made.
+
         DataStore store = new DataStore("data");
         CoffeeShop shop;
         try {
@@ -46,7 +48,7 @@ public class CoffeeShopApp {
         JFrame frame = new JFrame("Coffee Shop Order System");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.add(tabs, BorderLayout.CENTER);
-        frame.setSize(1150, 720);
+        frame.setSize(1200, 820);
         frame.setLocationRelativeTo(null);   // center on the screen
         frame.setVisible(true);
     }

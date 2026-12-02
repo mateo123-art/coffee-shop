@@ -20,7 +20,7 @@ The app saves to the `data/` folder after every change. Delete that folder to st
 
 - `src/model/` – the rules: `Category`, `Size`, `OrderStatus`, `Money`, `AddOn`, `MenuItem`, `Menu`, `OrderLine`, `Order`, `CoffeeShop`
 - `src/data/` – `DataStore` (save and load)
-- `src/ui/` – Swing: `CoffeeShopApp` (main), `CustomerPanel`, `StaffPanel`, `MenuPanel`
+- `src/ui/` – Swing: `CoffeeShopApp` (main), `CustomerPanel`, `StaffPanel`, `MenuPanel`, `Style` (Mac look)
 - `src/test/` – `ModelTest`
 
 ## Features
