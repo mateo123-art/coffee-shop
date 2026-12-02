@@ -1,0 +1,10 @@
+# Compiled classes (javac -d out ...)
+/out/
+*.class
+
+# Save files the app writes while testing.
+# The leading "/" means "only the top-level data folder",
+# so src/data/ (DataStore.java) is still committed.
+/data/
+
+.DS_Store
