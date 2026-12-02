@@ -23,6 +23,7 @@ public class ModelTest {
         testOrders();
         testStatus();
         testSales();
+        testAllowedAddOns();
         testSaveLoad();
 
         System.out.println();
@@ -63,7 +64,7 @@ public class ModelTest {
         int unit = menu.calculateUnitPrice("Latte", Size.MEDIUM, names("Oat Milk"));
         check("P1 Medium Latte + Oat Milk = $5.10", unit == 510);
 
-        menu.addItem("Chai", Category.TEA, 350, 0, 450);
+        menu.addItem("Chai", Category.TEA, 350, 0, 450, names("Oat Milk,Vanilla Syrup"));
         check("F1 Chai has Small and Large only", menu.findItem("Chai").getSizes().size() == 2
                 && !menu.findItem("Chai").hasSize(Size.MEDIUM));
 
@@ -71,13 +72,13 @@ public class ModelTest {
         check("F2 Mocha set to No", !menu.findItem("Mocha").isAvailable());
 
         try {
-            menu.addItem("  ", Category.COFFEE, 400, 0, 0);
+            menu.addItem("  ", Category.COFFEE, 400, 0, 0, names(""));
             fail("M2 empty name: no error");
         } catch (IllegalArgumentException e) {
             checkMessage("M2 empty name", "Name cannot be empty.", e);
         }
         try {
-            menu.addItem("latte", Category.COFFEE, 400, 0, 0);
+            menu.addItem("latte", Category.COFFEE, 400, 0, 0, names(""));
             fail("M2 duplicate item: no error");
         } catch (IllegalArgumentException e) {
             checkMessage("M2 duplicate item", "An item with this name already exists.", e);
@@ -89,13 +90,13 @@ public class ModelTest {
             checkMessage("M2 duplicate add-on", "An add-on with this name already exists.", e);
         }
         try {
-            menu.addItem("Latte|Hot", Category.COFFEE, 400, 0, 0);
+            menu.addItem("Latte|Hot", Category.COFFEE, 400, 0, 0, names(""));
             fail("M7 | in name: no error");
         } catch (IllegalArgumentException e) {
             checkMessage("M7 | in name", "Name cannot contain | or ,", e);
         }
         try {
-            menu.addItem("Flat White", null, 400, 0, 0);
+            menu.addItem("Flat White", null, 400, 0, 0, names(""));
             fail("M1 no category: no error");
         } catch (IllegalArgumentException e) {
             checkMessage("M1 no category", "Please choose a category.", e);
@@ -117,7 +118,7 @@ public class ModelTest {
         MenuItem espresso = menu.findItem("Espresso");
 
         try {
-            menu.addItem("Flat White", Category.COFFEE, 0, 0, 0);
+            menu.addItem("Flat White", Category.COFFEE, 0, 0, 0, names(""));
             fail("M4 no sizes: no error");
         } catch (IllegalArgumentException e) {
             checkMessage("M4 no sizes", "A drink needs at least one size.", e);
@@ -184,6 +185,64 @@ public class ModelTest {
             fail("C3 Oat Milk twice: no error");
         } catch (IllegalArgumentException e) {
             checkMessage("C3 Oat Milk twice", "Each add-on can be added only once.", e);
+        }
+    }
+
+    // ---------- Allowed add-ons per drink (M9, C4) ----------
+
+    static void testAllowedAddOns() {
+        System.out.println("--- Allowed add-ons ---");
+        Menu menu = Menu.createSample();
+        check("M9 Latte allows all 4", menu.findItem("Latte").getAllowedAddOns().size() == 4);
+        check("M9 Green Tea has no Extra Shot", !menu.findItem("Green Tea").allowsAddOn("Extra Shot"));
+
+        menu.addItem("Chai", Category.TEA, 350, 0, 450, names("Oat Milk"));
+        check("M9 Chai allows only Oat Milk", menu.findItem("Chai").allowsAddOn("oat milk")
+                && menu.findItem("Chai").getAllowedAddOns().size() == 1);
+
+        try {
+            menu.addItem("Black Tea", Category.TEA, 300, 0, 0, names("Extra Shot"));
+            fail("C2 new tea with Extra Shot: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("C2 new tea with Extra Shot", "Tea drinks cannot have Extra Shot.", e);
+        }
+        check("C2 Black Tea was not added", menu.getItems().size() == 5);
+        try {
+            menu.setAddOnAllowed("Green Tea", "Extra Shot", true);
+            fail("C2 allow Extra Shot on tea: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("C2 allow Extra Shot on tea", "Tea drinks cannot have Extra Shot.", e);
+        }
+        try {
+            menu.addItem("Flat White", Category.COFFEE, 400, 0, 0, names("Caramel"));
+            fail("M9 unknown add-on: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("M9 unknown add-on", "No add-on called Caramel.", e);
+        }
+
+        menu.setAddOnAllowed("Mocha", "Oat Milk", false);
+        try {
+            menu.checkCombination(menu.findItem("Mocha"), Size.SMALL, names("Oat Milk"));
+            fail("C4 Mocha + Oat Milk: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("C4 Mocha + Oat Milk", "Mocha cannot have Oat Milk.", e);
+        }
+        menu.setAddOnAllowed("Mocha", "Oat Milk", true);
+        check("M9 Mocha allows Oat Milk again", menu.findItem("Mocha").allowsAddOn("Oat Milk"));
+
+        menu.addAddOn("Caramel", 55);
+        check("M9 new add-on allowed on drinks", menu.findItem("Latte").allowsAddOn("Caramel")
+                && menu.findItem("Green Tea").allowsAddOn("Caramel"));
+
+        CoffeeShop shop = new CoffeeShop(menu);
+        shop.getDraft().addLine(menu, "Latte", Size.SMALL, names("Caramel"), 1);
+        menu.setAddOnAllowed("Latte", "Caramel", false);
+        try {
+            shop.submitDraft();
+            fail("C4 submit with stopped add-on: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("C4 submit with stopped add-on",
+                    "Cannot submit: Latte can no longer have Caramel. Remove it first.", e);
         }
     }
 
@@ -371,6 +430,7 @@ public class ModelTest {
         menu.findItem("Latte").setSizeOn(Size.LARGE, false);
         menu.findItem("Mocha").setSizePrice(Size.SMALL, 460);
         menu.findItem("Mocha").setAvailable(false);
+        menu.setAddOnAllowed("Mocha", "Whipped Cream", false);
         shop.getDraft().addLine(menu, "Latte", Size.MEDIUM, names("Oat Milk,Vanilla Syrup"), 2);
         shop.submitDraft();                                               // #1001
         shop.getDraft().addLine(menu, "Espresso", Size.SMALL, names(""), 1);
@@ -387,6 +447,8 @@ public class ModelTest {
         check("D1 Mocha Small $4.60, unavailable",
                 m2.findItem("Mocha").getPrice(Size.SMALL) == 460 && !m2.findItem("Mocha").isAvailable());
         check("D1 add-ons kept", m2.getAddOns().size() == 4 && m2.findAddOn("Oat Milk").getPrice() == 60);
+        check("M9 allowed add-ons kept", !m2.findItem("Mocha").allowsAddOn("Whipped Cream")
+                && m2.findItem("Mocha").allowsAddOn("Oat Milk") && !m2.findItem("Green Tea").allowsAddOn("Extra Shot"));
 
         Order o1 = loaded.findOrder(1001);
         OrderLine line = o1.getLines().get(0);
@@ -401,6 +463,23 @@ public class ModelTest {
 
         loaded.submitDraft();
         check("O2 next draft after reopen is #1004", loaded.getDraft().getNumber() == 1004);
+
+        // An older menu.txt (before allowed add-ons) still loads: all add-ons, but no Extra Shot on tea.
+        try {
+            java.io.PrintWriter out = new java.io.PrintWriter(new File(folder, "menu.txt"));
+            out.println("ITEM|Latte|COFFEE|true|400|450|500|SMALL,MEDIUM,LARGE");
+            out.println("ITEM|Green Tea|TEA|true|325|375|425|SMALL,MEDIUM,LARGE");
+            out.println("ADDON|Extra Shot|75");
+            out.println("ADDON|Oat Milk|60");
+            out.close();
+        } catch (java.io.FileNotFoundException e) {
+            fail("could not write old menu.txt");
+        }
+        Menu old = new DataStore(folder).load().getMenu();
+        check("D1 old menu.txt: Latte allows both, Green Tea only Oat Milk",
+                old.findItem("Latte").getAllowedAddOns().size() == 2
+                && old.findItem("Green Tea").getAllowedAddOns().size() == 1
+                && old.findItem("Green Tea").allowsAddOn("Oat Milk"));
     }
 
     // ---------- Helpers ----------

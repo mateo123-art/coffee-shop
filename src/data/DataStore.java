@@ -10,7 +10,7 @@ import model.*;
 /**
  * Saves and loads the whole CoffeeShop as two text files (D1, D3, D4):
  *
- *   menu.txt    ITEM|Latte|COFFEE|true|400|450|500|SMALL,MEDIUM
+ *   menu.txt    ITEM|Latte|COFFEE|true|400|450|500|SMALL,MEDIUM|Extra Shot,Oat Milk
  *               ADDON|Oat Milk|60
  *   orders.txt  NEXT|1004
  *               ORDER|1001|READY
@@ -43,7 +43,7 @@ public class DataStore {
             }
             out.println("ITEM|" + item.getName() + "|" + item.getCategory().name() + "|" + item.isAvailable()
                     + "|" + item.getPrice(Size.SMALL) + "|" + item.getPrice(Size.MEDIUM) + "|" + item.getPrice(Size.LARGE)
-                    + "|" + joinNames(sizesOn));
+                    + "|" + joinNames(sizesOn) + "|" + joinNames(item.getAllowedAddOns()));
         }
         for (AddOn addOn : menu.getAddOns()) {
             out.println("ADDON|" + addOn.getName() + "|" + addOn.getPrice());
@@ -131,6 +131,7 @@ public class DataStore {
             return Menu.createSample();   // D4
         }
         Menu menu = new Menu();
+        ArrayList<MenuItem> oldItems = new ArrayList<>();   // items saved before allowed add-ons existed
         Scanner in = openForReading(menuFile);
         while (in.hasNextLine()) {
             String text = in.nextLine();
@@ -144,13 +145,29 @@ public class DataStore {
                 for (String sizeName : splitNames(f[7])) {
                     on[Size.valueOf(sizeName).ordinal()] = true;
                 }
-                MenuItem item = new MenuItem(f[1], Category.valueOf(f[2]), prices, on, Boolean.parseBoolean(f[3]));
+                ArrayList<String> allowed = new ArrayList<>();
+                if (f.length > 8) {
+                    allowed = splitNames(f[8]);
+                }
+                MenuItem item = new MenuItem(f[1], Category.valueOf(f[2]), prices, on, Boolean.parseBoolean(f[3]), allowed);
                 menu.getItems().add(item);
+                if (f.length <= 8) {
+                    oldItems.add(item);
+                }
             } else if (f[0].equals("ADDON")) {
                 menu.getAddOns().add(new AddOn(f[1], Integer.parseInt(f[2])));
             }
         }
         in.close();
+
+        // An older menu.txt has no allowed add-ons field: allow every add-on, except where C2 says no.
+        for (MenuItem item : oldItems) {
+            for (AddOn addOn : menu.getAddOns()) {
+                if (!Menu.breaksTeaRule(item.getCategory(), addOn.getName())) {
+                    item.setAddOnAllowed(addOn.getName(), true);
+                }
+            }
+        }
         return menu;
     }
 

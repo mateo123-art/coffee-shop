@@ -4,7 +4,7 @@ import java.util.ArrayList;
 
 /**
  * Holds all items and add-ons, and checks the menu and combination rules.
- * Rules: M2, M6, M7 (names and add-on prices), C1, C2, C3 (combinations), P1 (unit price).
+ * Rules: M2, M6, M7 (names and add-on prices), M9 (allowed add-ons), C1-C4 (combinations), P1 (unit price).
  * The size rules (M3, M4, M8) live in MenuItem. The Menu tab calls them with
  * menu.findItem(name).setSizePrice(...), setSizeOn(...), addToAllSizes(...), subtractFromAllSizes(...).
  */
@@ -17,17 +17,53 @@ public class Menu {
         addOns = new ArrayList<>();
     }
 
-    /** Adds a drink. A price of 0 means that size is off. MenuItem checks M1, M3, M4. */
-    public void addItem(String name, Category category, int small, int medium, int large) {
+    /**
+     * Adds a drink. A price of 0 means that size is off. MenuItem checks M1, M3, M4.
+     * addOnNames are the add-ons this drink can have (M9).
+     */
+    public void addItem(String name, Category category, int small, int medium, int large,
+                        ArrayList<String> addOnNames) {
         checkName(name, true);
-        items.add(new MenuItem(name.trim(), category, small, medium, large));
+        MenuItem item = new MenuItem(name.trim(), category, small, medium, large);
+        for (String addOnName : addOnNames) {
+            AddOn addOn = findAddOn(addOnName);   // throws if there is no such add-on
+            if (breaksTeaRule(category, addOn.getName())) {
+                throw new IllegalArgumentException("Tea drinks cannot have Extra Shot.");   // C2
+            }
+            item.setAddOnAllowed(addOn.getName(), true);
+        }
+        items.add(item);   // added only after every check passed
     }
 
-    /** Adds a paid extra (M2, M6, M7). */
+    /**
+     * Adds a paid extra (M2, M6, M7). Every drink is allowed to have it at first,
+     * except where C2 says no. Staff can turn it off for single drinks later (M9).
+     */
     public void addAddOn(String name, int price) {
         checkName(name, false);
         checkExtraPrice(price);
-        addOns.add(new AddOn(name.trim(), price));
+        AddOn addOn = new AddOn(name.trim(), price);
+        addOns.add(addOn);
+        for (MenuItem item : items) {
+            if (!breaksTeaRule(item.getCategory(), addOn.getName())) {
+                item.setAddOnAllowed(addOn.getName(), true);
+            }
+        }
+    }
+
+    /** M9: lets staff change which add-ons one drink can have. C2 still applies. */
+    public void setAddOnAllowed(String itemName, String addOnName, boolean allowed) {
+        MenuItem item = findItem(itemName);
+        AddOn addOn = findAddOn(addOnName);
+        if (allowed && breaksTeaRule(item.getCategory(), addOn.getName())) {
+            throw new IllegalArgumentException("Tea drinks cannot have Extra Shot.");
+        }
+        item.setAddOnAllowed(addOn.getName(), allowed);
+    }
+
+    /** C2: true if this is a tea drink and the add-on is Extra Shot. */
+    public static boolean breaksTeaRule(Category category, String addOnName) {
+        return category == Category.TEA && addOnName.equalsIgnoreCase("Extra Shot");
     }
 
     /** Changes an add-on's price (M6). */
@@ -88,8 +124,13 @@ public class Menu {
             seen.add(addOn.getName());
 
             // C2: tea drinks cannot have Extra Shot.
-            if (item.getCategory() == Category.TEA && addOn.getName().equalsIgnoreCase("Extra Shot")) {
+            if (breaksTeaRule(item.getCategory(), addOn.getName())) {
                 throw new IllegalArgumentException("Tea drinks cannot have Extra Shot.");
+            }
+
+            // C4: the add-on must be one that staff allowed for this drink (M9).
+            if (!item.allowsAddOn(addOn.getName())) {
+                throw new IllegalArgumentException(item.getName() + " cannot have " + addOn.getName() + ".");
             }
         }
     }
@@ -137,17 +178,29 @@ public class Menu {
         }
     }
 
-    /** The sample menu from the plan, section 6. Used when there is no save file (D4). */
+    /**
+     * The sample menu from the plan, section 6. Used when there is no save file (D4).
+     * The add-ons are added first, so the drinks can name the add-ons they allow.
+     */
     public static Menu createSample() {
         Menu menu = new Menu();
-        menu.addItem("Latte", Category.COFFEE, 400, 450, 500);
-        menu.addItem("Mocha", Category.COFFEE, 450, 500, 550);
-        menu.addItem("Espresso", Category.ESPRESSO, 300, 0, 0);   // Small only
-        menu.addItem("Green Tea", Category.TEA, 325, 375, 425);
         menu.addAddOn("Extra Shot", 75);
         menu.addAddOn("Oat Milk", 60);
         menu.addAddOn("Vanilla Syrup", 50);
         menu.addAddOn("Whipped Cream", 40);
+
+        ArrayList<String> all = new ArrayList<>();
+        all.add("Extra Shot");
+        all.add("Oat Milk");
+        all.add("Vanilla Syrup");
+        all.add("Whipped Cream");
+        ArrayList<String> tea = new ArrayList<>(all);
+        tea.remove("Extra Shot");   // C2
+
+        menu.addItem("Latte", Category.COFFEE, 400, 450, 500, all);
+        menu.addItem("Mocha", Category.COFFEE, 450, 500, 550, all);
+        menu.addItem("Espresso", Category.ESPRESSO, 300, 0, 0, all);   // Small only
+        menu.addItem("Green Tea", Category.TEA, 325, 375, 425, tea);
         return menu;
     }
 }

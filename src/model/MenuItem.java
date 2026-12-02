@@ -10,7 +10,10 @@ import java.util.ArrayList;
  *   sizeOn[0]     = is Small on?  ...
  * Example: Espresso -> sizePrices {300, 0, 0}, sizeOn {true, false, false}.
  *
- * Rules: M1 (category), M3 (prices > $0.00), M4 (sizes), M8 (add/subtract).
+ * allowedAddOns holds the names of the add-ons this drink can have (M9), for example
+ * Green Tea: ["Oat Milk", "Vanilla Syrup", "Whipped Cream"]. Menu checks the names before they get here.
+ *
+ * Rules: M1 (category), M3 (prices > $0.00), M4 (sizes), M8 (add/subtract), M9 (allowed add-ons).
  * There is no setName and no setCategory (M7).
  */
 public class MenuItem {
@@ -19,6 +22,7 @@ public class MenuItem {
     private int[] sizePrices;
     private boolean[] sizeOn;
     private boolean available;
+    private ArrayList<String> allowedAddOns;
 
     /**
      * Creates an available item. A price of 0 means that size is off.
@@ -51,6 +55,7 @@ public class MenuItem {
             sizeOn[i] = prices[i] > 0;   // a size with a price starts on
         }
         this.available = true;
+        this.allowedAddOns = new ArrayList<>();   // Menu.addItem fills it
     }
 
     /**
@@ -58,12 +63,14 @@ public class MenuItem {
      * when it was first entered. The arrays are copied (clone) so the caller
      * cannot change this item's prices later through its own array.
      */
-    public MenuItem(String name, Category category, int[] prices, boolean[] on, boolean available) {
+    public MenuItem(String name, Category category, int[] prices, boolean[] on, boolean available,
+                    ArrayList<String> allowedAddOns) {
         this.name = name;
         this.category = category;
         this.sizePrices = prices.clone();
         this.sizeOn = on.clone();
         this.available = available;
+        this.allowedAddOns = new ArrayList<>(allowedAddOns);
     }
 
     /** The price for one size, in cents (P1). The price is kept even if the size is off. */
@@ -135,6 +142,38 @@ public class MenuItem {
     private void checkAmount(int cents) {
         if (cents <= 0) {
             throw new IllegalArgumentException("Amount must be more than $0.00.");
+        }
+    }
+
+    /** M9: can this drink have this add-on? Ignores upper/lower case. */
+    public boolean allowsAddOn(String addOnName) {
+        for (String allowed : allowedAddOns) {
+            if (allowed.equalsIgnoreCase(addOnName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** The names of the add-ons this drink can have. */
+    public ArrayList<String> getAllowedAddOns() {
+        return allowedAddOns;
+    }
+
+    /**
+     * Allows or stops one add-on for this drink (M9).
+     * Called only by Menu, after it checked that the add-on exists and that C2 is not broken.
+     */
+    public void setAddOnAllowed(String addOnName, boolean allowed) {
+        if (allowed && !allowsAddOn(addOnName)) {
+            allowedAddOns.add(addOnName);
+        } else if (!allowed) {
+            for (int i = 0; i < allowedAddOns.size(); i++) {
+                if (allowedAddOns.get(i).equalsIgnoreCase(addOnName)) {
+                    allowedAddOns.remove(i);
+                    return;
+                }
+            }
         }
     }
 

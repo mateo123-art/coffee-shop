@@ -81,6 +81,12 @@ public class Order {
                 throw new IllegalArgumentException("Cannot submit: " + line.getSize().getLabel() + " "
                         + item.getName() + " is no longer available. Remove it first.");
             }
+            for (String addOnName : line.getAddOnNames()) {   // C4: staff may have stopped an add-on
+                if (!item.allowsAddOn(addOnName)) {
+                    throw new IllegalArgumentException("Cannot submit: " + item.getName() + " can no longer have "
+                            + addOnName + ". Remove it first.");
+                }
+            }
         }
         // P5: lock only after every check passed, so a failed submit changes nothing.
         for (OrderLine line : lines) {
