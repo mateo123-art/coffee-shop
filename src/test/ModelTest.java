@@ -1,0 +1,445 @@
+package test;
+
+import data.DataStore;
+import java.io.File;
+import java.util.ArrayList;
+import model.*;
+
+/**
+ * Tests the main rules without Swing. Each test prints PASS or FAIL.
+ * Error tests check the exact message, because the message is what the user sees.
+ *
+ * Run:  ./test.sh
+ */
+public class ModelTest {
+    private static int passed = 0;
+    private static int failed = 0;
+
+    public static void main(String[] args) {
+        testMoney();
+        testMenu();
+        testSizes();
+        testCombinations();
+        testOrders();
+        testStatus();
+        testSales();
+        testSaveLoad();
+
+        System.out.println();
+        System.out.println(passed + " passed, " + failed + " failed");
+    }
+
+    // ---------- Money (M5, I1) ----------
+
+    static void testMoney() {
+        System.out.println("--- Money ---");
+        check("format 450", Money.format(450).equals("$4.50"));
+        check("format 5", Money.format(5).equals("$0.05"));
+        check("parse 4.50", Money.parse("4.50") == 450);
+        check("parse $4.50", Money.parse("$4.50") == 450);
+        check("parse 4.5", Money.parse("4.5") == 450);
+        check("parse 4", Money.parse("4") == 400);
+        check("parse -$0.10", Money.parse("-$0.10") == -10);
+
+        String[] bad = {"abc", "", "4.555", "4.", ".50", "4.5.0", "99999999999"};
+        for (int i = 0; i < bad.length; i++) {
+            try {
+                Money.parse(bad[i]);
+                fail("I1 parse \"" + bad[i] + "\": no error");
+            } catch (IllegalArgumentException e) {
+                checkMessage("I1 parse \"" + bad[i] + "\"", "Please enter a price like 4.50.", e);
+            }
+        }
+    }
+
+    // ---------- Menu (M1, M2, M6, M7, P1, F2) ----------
+
+    static void testMenu() {
+        System.out.println("--- Menu ---");
+        Menu menu = Menu.createSample();
+        check("sample has 4 items and 4 add-ons", menu.getItems().size() == 4 && menu.getAddOns().size() == 4);
+        check("findItem ignores case", menu.findItem("latte").getName().equals("Latte"));
+
+        int unit = menu.calculateUnitPrice("Latte", Size.MEDIUM, names("Oat Milk"));
+        check("P1 Medium Latte + Oat Milk = $5.10", unit == 510);
+
+        menu.addItem("Chai", Category.TEA, 350, 0, 450);
+        check("F1 Chai has Small and Large only", menu.findItem("Chai").getSizes().size() == 2
+                && !menu.findItem("Chai").hasSize(Size.MEDIUM));
+
+        menu.findItem("Mocha").setAvailable(false);
+        check("F2 Mocha set to No", !menu.findItem("Mocha").isAvailable());
+
+        try {
+            menu.addItem("  ", Category.COFFEE, 400, 0, 0);
+            fail("M2 empty name: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("M2 empty name", "Name cannot be empty.", e);
+        }
+        try {
+            menu.addItem("latte", Category.COFFEE, 400, 0, 0);
+            fail("M2 duplicate item: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("M2 duplicate item", "An item with this name already exists.", e);
+        }
+        try {
+            menu.addAddOn("oat milk", 60);
+            fail("M2 duplicate add-on: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("M2 duplicate add-on", "An add-on with this name already exists.", e);
+        }
+        try {
+            menu.addItem("Latte|Hot", Category.COFFEE, 400, 0, 0);
+            fail("M7 | in name: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("M7 | in name", "Name cannot contain | or ,", e);
+        }
+        try {
+            menu.addItem("Flat White", null, 400, 0, 0);
+            fail("M1 no category: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("M1 no category", "Please choose a category.", e);
+        }
+        try {
+            menu.setAddOnPrice("Oat Milk", -10);
+            fail("M6 negative add-on: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("M6 negative add-on", "Price cannot be negative.", e);
+        }
+    }
+
+    // ---------- Sizes (M3, M4, M8) ----------
+
+    static void testSizes() {
+        System.out.println("--- Sizes ---");
+        Menu menu = Menu.createSample();
+        MenuItem latte = menu.findItem("Latte");
+        MenuItem espresso = menu.findItem("Espresso");
+
+        try {
+            menu.addItem("Flat White", Category.COFFEE, 0, 0, 0);
+            fail("M4 no sizes: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("M4 no sizes", "A drink needs at least one size.", e);
+        }
+        try {
+            latte.setSizePrice(Size.SMALL, 0);
+            fail("M3 Small $0.00: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("M3 Small $0.00", "Price must be more than $0.00.", e);
+        }
+
+        latte.setSizePrice(Size.MEDIUM, 470);
+        check("F3 Medium $4.70, Small and Large same", latte.getPrice(Size.SMALL) == 400
+                && latte.getPrice(Size.MEDIUM) == 470 && latte.getPrice(Size.LARGE) == 500);
+
+        latte.setSizeOn(Size.LARGE, false);
+        check("M4 Large off keeps $5.00", !latte.hasSize(Size.LARGE) && latte.getPrice(Size.LARGE) == 500);
+        latte.setSizeOn(Size.LARGE, true);
+        check("M4 Large on again", latte.hasSize(Size.LARGE));
+
+        try {
+            espresso.setSizeOn(Size.SMALL, false);
+            fail("M4 last size off: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("M4 last size off", "A drink needs at least one size.", e);
+        }
+        try {
+            espresso.setSizeOn(Size.MEDIUM, true);
+            fail("M4 size with no price: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("M4 size with no price", "Set a price for Medium first.", e);
+        }
+
+        MenuItem mocha = menu.findItem("Mocha");
+        try {
+            mocha.subtractFromAllSizes(500);
+            fail("M8 subtract $5.00: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("M8 subtract $5.00", "Cannot subtract $5.00: Small would be $0.00 or less.", e);
+        }
+        check("M8 nothing changed", mocha.getPrice(Size.SMALL) == 450 && mocha.getPrice(Size.LARGE) == 550);
+    }
+
+    // ---------- Combinations (C1, C2, C3) ----------
+
+    static void testCombinations() {
+        System.out.println("--- Combinations ---");
+        Menu menu = Menu.createSample();
+
+        try {
+            menu.checkCombination(menu.findItem("Espresso"), Size.MEDIUM, names(""));
+            fail("C1 Espresso Medium: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("C1 Espresso Medium", "Espresso does not come in Medium.", e);
+        }
+        try {
+            menu.checkCombination(menu.findItem("Green Tea"), Size.SMALL, names("Extra Shot"));
+            fail("C2 tea + Extra Shot: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("C2 tea + Extra Shot", "Tea drinks cannot have Extra Shot.", e);
+        }
+        try {
+            menu.checkCombination(menu.findItem("Latte"), Size.SMALL, names("Oat Milk,oat milk"));
+            fail("C3 Oat Milk twice: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("C3 Oat Milk twice", "Each add-on can be added only once.", e);
+        }
+    }
+
+    // ---------- Orders (Q1, A1, A2, E1, O4, P2-P5) ----------
+
+    static void testOrders() {
+        System.out.println("--- Orders ---");
+        Menu menu = Menu.createSample();
+        CoffeeShop shop = new CoffeeShop(menu);
+        Order draft = shop.getDraft();
+
+        check("O2 first draft is #1001", draft.getNumber() == 1001);
+
+        draft.addLine(menu, "Latte", Size.MEDIUM, names("Oat Milk"), 2);
+        draft.addLine(menu, "Espresso", Size.SMALL, names(""), 1);
+        check("P2 line 2 x $5.10 = $10.20", draft.getLines().get(0).getLinePrice(menu) == 1020);
+        check("P3 total $13.20", draft.getTotal(menu) == 1320);
+
+        draft.changeQuantity(0, 3);
+        check("F6 quantity 3 -> total $18.30", draft.getTotal(menu) == 1830);
+        draft.removeLine(1);
+        check("F7 remove Espresso -> total $15.30", draft.getTotal(menu) == 1530);
+
+        menu.findItem("Latte").setSizePrice(Size.MEDIUM, 470);
+        check("P4 draft follows menu: unit $5.30", draft.getLines().get(0).getUnitPrice(menu) == 530);
+        menu.findItem("Latte").setSizePrice(Size.MEDIUM, 450);
+
+        int[] badQuantities = {0, -1, 21};
+        for (int i = 0; i < badQuantities.length; i++) {
+            try {
+                draft.changeQuantity(0, badQuantities[i]);
+                fail("Q1 quantity " + badQuantities[i] + ": no error");
+            } catch (IllegalArgumentException e) {
+                checkMessage("Q1 quantity " + badQuantities[i], "Quantity must be from 1 to 20.", e);
+            }
+        }
+
+        menu.findItem("Mocha").setAvailable(false);
+        try {
+            draft.addLine(menu, "Mocha", Size.SMALL, names(""), 1);
+            fail("A1 unavailable Mocha: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("A1 unavailable Mocha", "Sorry, Mocha is not available right now.", e);
+        }
+
+        menu.findItem("Latte").setAvailable(false);
+        try {
+            shop.submitDraft();
+            fail("A2 Latte now unavailable: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("A2 Latte now unavailable", "Cannot submit: Latte is no longer available. Remove it first.", e);
+        }
+        menu.findItem("Latte").setAvailable(true);
+
+        menu.findItem("Latte").setSizeOn(Size.MEDIUM, false);
+        try {
+            shop.submitDraft();
+            fail("A2 Medium now off: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("A2 Medium now off", "Cannot submit: Medium Latte is no longer available. Remove it first.", e);
+        }
+        menu.findItem("Latte").setSizeOn(Size.MEDIUM, true);
+
+        shop.submitDraft();
+        Order submitted = shop.findOrder(1001);
+        check("F10 #1001 is SUBMITTED", submitted.getStatus() == OrderStatus.SUBMITTED);
+        check("O2 new draft is #1002", shop.getDraft().getNumber() == 1002);
+
+        menu.findItem("Latte").setSizePrice(Size.MEDIUM, 999);
+        check("P5 #1001 keeps $5.10 each", submitted.getLines().get(0).getUnitPrice(menu) == 510);
+
+        try {
+            submitted.changeQuantity(0, 1);
+            fail("O4 edit submitted: no error");
+        } catch (IllegalStateException e) {
+            checkMessage("O4 edit submitted", "This order is submitted and cannot be changed.", e);
+        }
+        try {
+            submitted.submit(menu);
+            fail("O4 submit twice: no error");
+        } catch (IllegalStateException e) {
+            checkMessage("O4 submit twice", "This order is already submitted.", e);
+        }
+        try {
+            shop.submitDraft();
+            fail("E1 empty order: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("E1 empty order", "Add at least one drink before you submit.", e);
+        }
+        try {
+            shop.findOrder(1002);
+            fail("O5 find the draft: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("O5 find the draft", "No order with number 1002.", e);
+        }
+    }
+
+    // ---------- Status (S2-S6) ----------
+
+    static void testStatus() {
+        System.out.println("--- Status ---");
+        Menu menu = Menu.createSample();
+        CoffeeShop shop = new CoffeeShop(menu);
+
+        try {
+            shop.getDraft().moveTo(OrderStatus.READY);
+            fail("S6 move draft: no error");
+        } catch (IllegalStateException e) {
+            checkMessage("S6 move draft", "Submit the order first.", e);
+        }
+
+        shop.getDraft().addLine(menu, "Latte", Size.SMALL, names(""), 1);
+        shop.submitDraft();   // #1001
+        shop.getDraft().addLine(menu, "Latte", Size.SMALL, names(""), 1);
+        shop.submitDraft();   // #1002
+
+        shop.changeOrderStatus(1001, OrderStatus.PREPARING);
+        check("S2 #1001 PREPARING", shop.findOrder(1001).getStatus() == OrderStatus.PREPARING);
+        try {
+            shop.changeOrderStatus(1001, OrderStatus.PREPARING);
+            fail("S3 same status: no error");
+        } catch (IllegalStateException e) {
+            checkMessage("S3 same status", "Order is already preparing.", e);
+        }
+        try {
+            shop.changeOrderStatus(1001, OrderStatus.SUBMITTED);
+            fail("S4 go back: no error");
+        } catch (IllegalStateException e) {
+            checkMessage("S4 go back", "Cannot go back.", e);
+        }
+
+        shop.changeOrderStatus(1002, OrderStatus.READY);
+        check("S2 #1002 SUBMITTED -> READY (skip)", shop.findOrder(1002).getStatus() == OrderStatus.READY);
+        try {
+            shop.changeOrderStatus(1002, OrderStatus.PREPARING);
+            fail("S5 ready is final: no error");
+        } catch (IllegalStateException e) {
+            checkMessage("S5 ready is final", "Order is already ready.", e);
+        }
+
+        check("F14 filter PREPARING", shop.filterByStatus(OrderStatus.PREPARING).size() == 1);
+        check("F14 filter all", shop.filterByStatus(null).size() == 2);
+    }
+
+    // ---------- Sales (R1-R3) ----------
+
+    static void testSales() {
+        System.out.println("--- Sales ---");
+        Menu menu = Menu.createSample();
+        CoffeeShop shop = new CoffeeShop(menu);
+
+        shop.getDraft().addLine(menu, "Latte", Size.MEDIUM, names("Oat Milk"), 2);   // $10.20
+        shop.submitDraft();
+        shop.getDraft().addLine(menu, "Espresso", Size.SMALL, names(""), 1);         // $3.00
+        shop.submitDraft();
+        shop.getDraft().addLine(menu, "Mocha", Size.MEDIUM, names(""), 1);           // $5.00
+        shop.submitDraft();
+        shop.changeOrderStatus(1001, OrderStatus.READY);
+        shop.changeOrderStatus(1002, OrderStatus.READY);
+        shop.changeOrderStatus(1003, OrderStatus.PREPARING);
+
+        check("R1 2 completed", shop.countCompleted() == 2);
+        check("R2 same total twice", shop.getSalesTotal() == 1320 && shop.getSalesTotal() == 1320);
+        menu.findItem("Latte").setSizePrice(Size.MEDIUM, 999);
+        check("R3 menu change does not change sales", shop.getSalesTotal() == 1320);
+
+        String receipt = shop.findOrder(1001).buildReceipt(menu);
+        check("F15 receipt has total $10.20", receipt.contains("TOTAL") && receipt.contains("$10.20"));
+    }
+
+    // ---------- Save and load (D1-D4, O2) ----------
+
+    static void testSaveLoad() {
+        System.out.println("--- Save and load ---");
+        String folder = "out/test-data";   // inside out/, so the real data/ folder is never touched
+        new File(folder, "menu.txt").delete();
+        new File(folder, "orders.txt").delete();
+
+        CoffeeShop fresh = new DataStore(folder).load();
+        check("D4 no files -> sample menu, no orders",
+                fresh.getMenu().getItems().size() == 4 && fresh.getOrders().isEmpty());
+
+        Menu menu = Menu.createSample();
+        CoffeeShop shop = new CoffeeShop(menu);
+        menu.findItem("Latte").setSizeOn(Size.LARGE, false);
+        menu.findItem("Mocha").setSizePrice(Size.SMALL, 460);
+        menu.findItem("Mocha").setAvailable(false);
+        shop.getDraft().addLine(menu, "Latte", Size.MEDIUM, names("Oat Milk,Vanilla Syrup"), 2);
+        shop.submitDraft();                                               // #1001
+        shop.getDraft().addLine(menu, "Espresso", Size.SMALL, names(""), 1);
+        shop.submitDraft();                                               // #1002
+        shop.changeOrderStatus(1002, OrderStatus.READY);
+        shop.getDraft().addLine(menu, "Green Tea", Size.LARGE, names(""), 1);   // draft #1003
+
+        new DataStore(folder).save(shop);
+        CoffeeShop loaded = new DataStore(folder).load();
+        Menu m2 = loaded.getMenu();
+
+        MenuItem latte = m2.findItem("Latte");
+        check("D1 Latte Large still off, keeps $5.00", !latte.hasSize(Size.LARGE) && latte.getPrice(Size.LARGE) == 500);
+        check("D1 Mocha Small $4.60, unavailable",
+                m2.findItem("Mocha").getPrice(Size.SMALL) == 460 && !m2.findItem("Mocha").isAvailable());
+        check("D1 add-ons kept", m2.getAddOns().size() == 4 && m2.findAddOn("Oat Milk").getPrice() == 60);
+
+        Order o1 = loaded.findOrder(1001);
+        OrderLine line = o1.getLines().get(0);
+        check("D1 #1001 SUBMITTED with its line", o1.getStatus() == OrderStatus.SUBMITTED
+                && line.getQuantity() == 2 && line.getSize() == Size.MEDIUM
+                && line.getAddOnText().equals("Oat Milk, Vanilla Syrup"));
+        check("D1 #1001 locked price $5.60 kept", line.isLocked() && line.getUnitPrice(m2) == 560);
+        check("D1 #1002 READY", loaded.findOrder(1002).getStatus() == OrderStatus.READY);
+        check("D1 sales same after reopen", loaded.getSalesTotal() == shop.getSalesTotal());
+        check("F19 draft #1003 with 1 line", loaded.getDraft().getNumber() == 1003
+                && loaded.getDraft().getLines().size() == 1 && !loaded.getDraft().getLines().get(0).isLocked());
+
+        loaded.submitDraft();
+        check("O2 next draft after reopen is #1004", loaded.getDraft().getNumber() == 1004);
+    }
+
+    // ---------- Helpers ----------
+
+    /** names("Oat Milk,Vanilla Syrup") -> a list with those 2 names. names("") -> an empty list. */
+    static ArrayList<String> names(String text) {
+        ArrayList<String> list = new ArrayList<>();
+        if (!text.isEmpty()) {
+            String[] parts = text.split(",");
+            for (int i = 0; i < parts.length; i++) {
+                list.add(parts[i]);
+            }
+        }
+        return list;
+    }
+
+    static void check(String name, boolean ok) {
+        if (ok) {
+            pass(name);
+        } else {
+            fail(name);
+        }
+    }
+
+    static void checkMessage(String name, String expected, Exception e) {
+        if (e.getMessage().equals(expected)) {
+            pass(name + ": " + e.getMessage());
+        } else {
+            fail(name + ": expected \"" + expected + "\" but got \"" + e.getMessage() + "\"");
+        }
+    }
+
+    static void pass(String name) {
+        passed++;
+        System.out.println("PASS " + name);
+    }
+
+    static void fail(String name) {
+        failed++;
+        System.out.println("FAIL " + name);
+    }
+}

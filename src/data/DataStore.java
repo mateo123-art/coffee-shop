@@ -1,0 +1,199 @@
+package data;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.PrintWriter;
+import java.util.ArrayList;
+import java.util.Scanner;
+import model.*;
+
+/**
+ * Saves and loads the whole CoffeeShop as two text files (D1, D3, D4):
+ *
+ *   menu.txt    ITEM|Latte|COFFEE|true|400|450|500|SMALL,MEDIUM
+ *               ADDON|Oat Milk|60
+ *   orders.txt  NEXT|1004
+ *               ORDER|1001|READY
+ *               LINE|1001|Latte|COFFEE|MEDIUM|2|510|Oat Milk
+ *
+ * One record per line, fields separated by |, names inside one field separated by ,
+ */
+public class DataStore {
+    private String folder;
+
+    public DataStore(String folder) {
+        this.folder = folder;
+    }
+
+    // ---------------- Save ----------------
+
+    /** Writes menu.txt and orders.txt. The UI calls this after every change (D2). */
+    public void save(CoffeeShop shop) {
+        new File(folder).mkdirs();   // makes the folder if it is not there yet
+        saveMenu(shop.getMenu());
+        saveOrders(shop);
+    }
+
+    private void saveMenu(Menu menu) {
+        PrintWriter out = openForWriting("menu.txt");
+        for (MenuItem item : menu.getItems()) {
+            ArrayList<String> sizesOn = new ArrayList<>();
+            for (Size size : item.getSizes()) {
+                sizesOn.add(size.name());
+            }
+            out.println("ITEM|" + item.getName() + "|" + item.getCategory().name() + "|" + item.isAvailable()
+                    + "|" + item.getPrice(Size.SMALL) + "|" + item.getPrice(Size.MEDIUM) + "|" + item.getPrice(Size.LARGE)
+                    + "|" + joinNames(sizesOn));
+        }
+        for (AddOn addOn : menu.getAddOns()) {
+            out.println("ADDON|" + addOn.getName() + "|" + addOn.getPrice());
+        }
+        out.close();
+    }
+
+    private void saveOrders(CoffeeShop shop) {
+        PrintWriter out = openForWriting("orders.txt");
+        out.println("NEXT|" + shop.getNextOrderNumber());
+        for (Order order : shop.getOrders()) {
+            writeOrder(out, order);
+        }
+        writeOrder(out, shop.getDraft());   // the draft is saved too, with status DRAFT
+        out.close();
+    }
+
+    private void writeOrder(PrintWriter out, Order order) {
+        out.println("ORDER|" + order.getNumber() + "|" + order.getStatus().name());
+        for (OrderLine line : order.getLines()) {
+            out.println("LINE|" + order.getNumber() + "|" + line.getItemName() + "|" + line.getCategory().name()
+                    + "|" + line.getSize().name() + "|" + line.getQuantity() + "|" + line.getLockedUnitPrice()
+                    + "|" + joinNames(line.getAddOnNames()));
+        }
+    }
+
+    private PrintWriter openForWriting(String fileName) {
+        try {
+            return new PrintWriter(new File(folder, fileName));
+        } catch (FileNotFoundException e) {
+            throw new IllegalStateException("Could not save " + fileName + ".");
+        }
+    }
+
+    // ---------------- Load ----------------
+
+    /** Reads both files. A missing file means a fresh start (D4). */
+    public CoffeeShop load() {
+        Menu menu = loadMenu();
+        File ordersFile = new File(folder, "orders.txt");
+        if (!ordersFile.exists()) {
+            return new CoffeeShop(menu);   // no orders yet
+        }
+
+        int next = 1001;
+        ArrayList<Order> orders = new ArrayList<>();
+        Order draft = null;
+        ArrayList<Order> all = new ArrayList<>();   // orders and the draft, so LINE can find its ORDER
+
+        Scanner in = openForReading(ordersFile);
+        while (in.hasNextLine()) {
+            String text = in.nextLine();
+            if (text.isEmpty()) {
+                continue;
+            }
+            String[] f = text.split("\\|", -1);   // -1 keeps an empty last field (no add-ons)
+            if (f[0].equals("NEXT")) {
+                next = Integer.parseInt(f[1]);
+            } else if (f[0].equals("ORDER")) {
+                Order order = new Order(Integer.parseInt(f[1]), OrderStatus.valueOf(f[2]));
+                all.add(order);
+                if (order.getStatus() == OrderStatus.DRAFT) {
+                    draft = order;
+                } else {
+                    orders.add(order);
+                }
+            } else if (f[0].equals("LINE")) {
+                OrderLine line = new OrderLine(f[2], Category.valueOf(f[3]), Size.valueOf(f[4]),
+                        splitNames(f[7]), Integer.parseInt(f[5]), Integer.parseInt(f[6]));
+                findLoadedOrder(all, Integer.parseInt(f[1])).addLoadedLine(line);
+            }
+        }
+        in.close();
+
+        if (draft == null) {   // should not happen, but never leave the shop without a draft (O1)
+            draft = new Order(next);
+            next++;
+        }
+        return new CoffeeShop(menu, orders, draft, next);
+    }
+
+    private Menu loadMenu() {
+        File menuFile = new File(folder, "menu.txt");
+        if (!menuFile.exists()) {
+            return Menu.createSample();   // D4
+        }
+        Menu menu = new Menu();
+        Scanner in = openForReading(menuFile);
+        while (in.hasNextLine()) {
+            String text = in.nextLine();
+            if (text.isEmpty()) {
+                continue;
+            }
+            String[] f = text.split("\\|", -1);
+            if (f[0].equals("ITEM")) {
+                int[] prices = {Integer.parseInt(f[4]), Integer.parseInt(f[5]), Integer.parseInt(f[6])};
+                boolean[] on = new boolean[3];
+                for (String sizeName : splitNames(f[7])) {
+                    on[Size.valueOf(sizeName).ordinal()] = true;
+                }
+                MenuItem item = new MenuItem(f[1], Category.valueOf(f[2]), prices, on, Boolean.parseBoolean(f[3]));
+                menu.getItems().add(item);
+            } else if (f[0].equals("ADDON")) {
+                menu.getAddOns().add(new AddOn(f[1], Integer.parseInt(f[2])));
+            }
+        }
+        in.close();
+        return menu;
+    }
+
+    private Order findLoadedOrder(ArrayList<Order> all, int number) {
+        for (Order order : all) {
+            if (order.getNumber() == number) {
+                return order;
+            }
+        }
+        throw new IllegalStateException("orders.txt has a LINE for order " + number + " but no ORDER line.");
+    }
+
+    private Scanner openForReading(File file) {
+        try {
+            return new Scanner(file);
+        } catch (FileNotFoundException e) {
+            throw new IllegalStateException("Could not read " + file.getName() + ".");
+        }
+    }
+
+    // ---------------- Names ----------------
+
+    /** ["Oat Milk", "Vanilla Syrup"] -> "Oat Milk,Vanilla Syrup" */
+    private String joinNames(ArrayList<String> names) {
+        String text = "";
+        for (int i = 0; i < names.size(); i++) {
+            if (i > 0) {
+                text = text + ",";
+            }
+            text = text + names.get(i);
+        }
+        return text;
+    }
+
+    /** "Oat Milk,Vanilla Syrup" -> ["Oat Milk", "Vanilla Syrup"]. "" -> an empty list. */
+    private ArrayList<String> splitNames(String text) {
+        ArrayList<String> names = new ArrayList<>();
+        if (!text.isEmpty()) {
+            String[] parts = text.split(",");
+            for (int i = 0; i < parts.length; i++) {
+                names.add(parts[i]);
+            }
+        }
+        return names;
+    }
+}
