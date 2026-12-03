@@ -28,7 +28,7 @@ public class CustomerPanel extends JPanel {
     private CoffeeShop shop;
     private DataStore store;
 
-    private JLabel message = Style.messageBar();
+    private MessageBar message = new MessageBar();
 
     // Left side: "Add a drink"
     private JComboBox<String> drinkBox = new JComboBox<>();
@@ -38,7 +38,7 @@ public class CustomerPanel extends JPanel {
     private JPanel addOnPanel = new JPanel();
     private ArrayList<JCheckBox> addOnBoxes = new ArrayList<>();
     private ArrayList<String> addOnChoices = new ArrayList<>();    // addOnChoices.get(i) is the name of addOnBoxes.get(i)
-    private JTextField quantityField = new JTextField("1", 4);
+    private JTextField quantityField = new RoundTextField("1", 4);
     private JLabel preview = Style.hint(" ");
 
     // Right side: "Your order"
@@ -46,7 +46,7 @@ public class CustomerPanel extends JPanel {
     private DefaultTableModel tableModel = new DefaultTableModel(
             new String[] {"Qty", "Drink", "Size", "Add-ons", "Unit", "Line"}, 0);
     private JTable table = new JTable(tableModel);
-    private JTextField newQuantityField = new JTextField(4);
+    private JTextField newQuantityField = new RoundTextField(4);
     private JLabel totalLabel = new JLabel();
 
     /** True while refresh() refills the drink list, so the list's own events are ignored. */
@@ -55,8 +55,8 @@ public class CustomerPanel extends JPanel {
     public CustomerPanel(CoffeeShop shop, DataStore store) {
         this.shop = shop;
         this.store = store;
-        setLayout(new BorderLayout(14, 14));
-        setBorder(BorderFactory.createEmptyBorder(14, 16, 16, 16));
+        setLayout(new BorderLayout(16, 16));
+        setBorder(BorderFactory.createEmptyBorder(8, 20, 20, 20));
 
         add(message, BorderLayout.NORTH);
         add(buildAddDrinkPanel(), BorderLayout.WEST);
@@ -88,7 +88,8 @@ public class CustomerPanel extends JPanel {
         column.add(leftRow(preview));
         column.add(gap());
 
-        JButton addButton = new JButton("Add to order");
+        RoundButton addButton = new RoundButton("Add to order");
+        addButton.setPrimary(true);
         column.add(leftRow(addButton));
 
         JPanel card = Style.card("Add a drink");
@@ -114,8 +115,8 @@ public class CustomerPanel extends JPanel {
         table.getColumnModel().getColumn(3).setPreferredWidth(180);   // Add-ons
 
         JPanel editRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
-        JButton changeButton = new JButton("Change quantity");
-        JButton removeButton = new JButton("Remove");
+        JButton changeButton = new RoundButton("Change quantity");
+        JButton removeButton = new RoundButton("Remove");
         editRow.add(Style.hint("Selected line:"));
         editRow.add(newQuantityField);
         editRow.add(changeButton);
@@ -123,7 +124,8 @@ public class CustomerPanel extends JPanel {
 
         JPanel submitRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
         totalLabel.setFont(Style.BIG);
-        JButton submitButton = new JButton("Submit order");
+        RoundButton submitButton = new RoundButton("Submit order");
+        submitButton.setPrimary(true);
         submitRow.add(totalLabel);
         submitRow.add(submitButton);
 
@@ -225,6 +227,7 @@ public class CustomerPanel extends JPanel {
                 addOnPanel.add(Style.hint("None for this drink"));
             }
         }
+        Style.seeThrough(this);
         revalidate();
         repaint();
     }
@@ -294,14 +297,14 @@ public class CustomerPanel extends JPanel {
             int qty = readQuantity(quantityField.getText());
             shop.getDraft().addLine(shop.getMenu(), item.getName(), getSelectedSize(), getCheckedAddOns(), qty);
             store.save(shop);
-            Style.showSuccess(message, "Added " + qty + " × " + item.getName() + ".");
+            message.showSuccess("Added " + qty + " × " + item.getName() + ".");
             for (JCheckBox box : addOnBoxes) {
                 box.setSelected(false);
             }
             quantityField.setText("1");
             refresh();
         } catch (RuntimeException e) {
-            Style.showError(message, e.getMessage());
+            message.showError(e.getMessage());
         }
     }
 
@@ -311,12 +314,12 @@ public class CustomerPanel extends JPanel {
             int qty = readQuantity(newQuantityField.getText());
             shop.getDraft().changeQuantity(row, qty);
             store.save(shop);
-            Style.showSuccess(message, "Quantity changed to " + qty + ".");
+            message.showSuccess("Quantity changed to " + qty + ".");
             newQuantityField.setText("");
             refresh();
             table.setRowSelectionInterval(row, row);
         } catch (RuntimeException e) {
-            Style.showError(message, e.getMessage());
+            message.showError(e.getMessage());
         }
     }
 
@@ -325,10 +328,10 @@ public class CustomerPanel extends JPanel {
             int row = getSelectedRow();
             shop.getDraft().removeLine(row);
             store.save(shop);
-            Style.showSuccess(message, "Line removed.");
+            message.showSuccess("Line removed.");
             refresh();
         } catch (RuntimeException e) {
-            Style.showError(message, e.getMessage());
+            message.showError(e.getMessage());
         }
     }
 
@@ -337,10 +340,10 @@ public class CustomerPanel extends JPanel {
             int number = shop.getDraft().getNumber();
             shop.submitDraft();
             store.save(shop);
-            Style.showSuccess(message, "Order #" + number + " submitted. Status: SUBMITTED.");
+            message.showSuccess("Order #" + number + " submitted. Status: SUBMITTED.");
             refresh();
         } catch (RuntimeException e) {
-            Style.showError(message, e.getMessage());
+            message.showError(e.getMessage());
         }
     }
 

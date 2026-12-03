@@ -2,42 +2,54 @@ package ui;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.util.ArrayList;
 import javax.swing.BorderFactory;
+import javax.swing.JCheckBox;
+import javax.swing.JComponent;
+import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
+import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.UIManager;
 import javax.swing.plaf.ColorUIResource;
 import javax.swing.plaf.FontUIResource;
+import javax.swing.table.DefaultTableCellRenderer;
 
 /**
- * The look of the app in one place: Mac look and feel, the Mac system font,
- * soft colors, "cards" for each section, tables, and the message bar.
- * Only static methods, like Money.
+ * The soft, Calculator-like look of the app in one place: colors, font, rounded cards,
+ * tables with no lines, and the window. Only static methods, like Money.
  */
 public class Style {
-    public static final Color BACKGROUND = new Color(246, 246, 248);   // soft light gray, like macOS windows
-    public static final Color LINE = new Color(222, 222, 228);         // thin card and table lines
-    public static final Color MUTED = new Color(110, 110, 118);        // gray hint text
-    public static final Color SELECTED = new Color(214, 232, 255);     // soft blue for a selected row
-    public static final Color ERROR_TEXT = new Color(170, 20, 30);
-    public static final Color ERROR_BACK = new Color(253, 235, 236);
-    public static final Color OK_TEXT = new Color(25, 105, 50);
-    public static final Color OK_BACK = new Color(232, 246, 236);
+    public static final Color BACKGROUND = new Color(240, 240, 243);   // soft gray window
+    public static final Color CARD = Color.WHITE;                      // the rounded sections
+    public static final Color BUTTON = new Color(229, 229, 234);       // normal pill buttons
+    public static final Color FIELD = new Color(240, 240, 243);        // text boxes
+    public static final Color TEXT = new Color(38, 38, 42);
+    public static final Color MUTED = new Color(134, 134, 142);        // gray hint text
+    public static final Color ACCENT = new Color(196, 128, 78);        // warm caramel, like a latte
+    public static final Color SELECTED = new Color(250, 236, 224);     // soft caramel tint for a selected row
+    public static final Color ERROR_TEXT = new Color(176, 40, 46);
+    public static final Color ERROR_BACK = new Color(253, 232, 232);
+    public static final Color OK_TEXT = new Color(30, 110, 60);
+    public static final Color OK_BACK = new Color(228, 245, 234);
+
+    public static final int ROUND = 20;   // how round the corners of a card are
 
     /** The Mac system font (San Francisco). On other systems Java falls back to its normal font. */
-    public static final Font FONT = new Font(".AppleSystemUIFont", Font.PLAIN, 13);
+    public static final Font FONT = new Font(".AppleSystemUIFont", Font.PLAIN, 14);
     public static final Font BOLD = FONT.deriveFont(Font.BOLD);
-    public static final Font BIG = FONT.deriveFont(Font.BOLD, 16f);
+    public static final Font BIG = FONT.deriveFont(Font.PLAIN, 24f);   // large and light, like Calculator's numbers
 
     /** Call once at the start of main, before any window is made. */
     public static void useMacLook() {
         System.setProperty("apple.awt.application.name", "Coffee Shop");
-        System.setProperty("apple.awt.application.appearance", "NSAppearanceNameAqua");   // light mode, to match our colors
+        System.setProperty("apple.awt.application.appearance", "NSAppearanceNameAqua");   // light mode
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());   // Aqua on a Mac
         } catch (Exception e) {
@@ -52,20 +64,30 @@ public class Style {
             }
         }
         UIManager.put("Panel.background", new ColorUIResource(BACKGROUND));
+        UIManager.put("Label.foreground", new ColorUIResource(TEXT));
     }
 
-    /** A section with a bold title and a thin rounded line around it. Put the content in CENTER. */
+    /**
+     * Makes the title bar part of the window, like Calculator: no separate gray strip
+     * and no title text. The red/yellow/green buttons stay in the top-left corner.
+     */
+    public static void setUpWindow(JFrame frame) {
+        frame.getRootPane().putClientProperty("apple.awt.fullWindowContent", true);
+        frame.getRootPane().putClientProperty("apple.awt.transparentTitleBar", true);
+        frame.getRootPane().putClientProperty("apple.awt.windowTitleVisible", false);
+        frame.getContentPane().setBackground(BACKGROUND);
+    }
+
+    /** A white rounded section with a title. Put the content in CENTER. */
     public static JPanel card(String title) {
         return card(new JLabel(title));
     }
 
     /** Same, but the panel keeps the title label, so it can change the text later ("Edit: Latte"). */
     public static JPanel card(JLabel heading) {
-        JPanel card = new JPanel(new BorderLayout(0, 8));
-        card.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(LINE, 1, true),
-                BorderFactory.createEmptyBorder(12, 14, 12, 14)));
-        heading.setFont(BOLD);
+        RoundPanel card = new RoundPanel(new BorderLayout(0, 12), CARD);
+        card.setBorder(BorderFactory.createEmptyBorder(16, 18, 16, 18));
+        heading.setFont(BOLD.deriveFont(15f));
         card.add(heading, BorderLayout.NORTH);
         return card;
     }
@@ -84,41 +106,69 @@ public class Style {
         return label;
     }
 
-    /** Taller rows, light lines, a soft selection color, and a read-only table. */
+    /** A soft table: tall rows, no lines, gray header text, and a caramel tint on the selected row. */
     public static JScrollPane table(JTable table) {
         table.setDefaultEditor(Object.class, null);   // read-only: buttons below the table do the changes
-        table.setRowHeight(26);
-        table.setShowVerticalLines(false);
-        table.setGridColor(LINE);
+        table.setRowHeight(32);
+        table.setShowGrid(false);
+        table.setIntercellSpacing(new Dimension(0, 0));
         table.setSelectionBackground(SELECTED);
-        table.setSelectionForeground(Color.BLACK);
+        table.setSelectionForeground(TEXT);
         table.setFillsViewportHeight(true);
-        table.getTableHeader().setFont(BOLD);
+        table.setDefaultRenderer(Object.class, new PaddedCell(false));
+
+        table.getTableHeader().setDefaultRenderer(new PaddedCell(true));
         table.getTableHeader().setReorderingAllowed(false);
+        table.getTableHeader().setBorder(BorderFactory.createEmptyBorder());
+
         JScrollPane scroll = new JScrollPane(table);
-        scroll.setBorder(BorderFactory.createLineBorder(LINE));
+        scroll.setBorder(BorderFactory.createEmptyBorder());   // no line around the table
+        scroll.getViewport().setBackground(CARD);
         scroll.setPreferredSize(new Dimension(300, 150));
         return scroll;
     }
 
-    /** The message bar at the top of a tab. Empty at first. */
-    public static JLabel messageBar() {
-        JLabel bar = new JLabel(" ");
-        bar.setOpaque(true);
-        bar.setBackground(BACKGROUND);
-        bar.setBorder(BorderFactory.createEmptyBorder(8, 12, 8, 12));
-        return bar;
+    /** A table cell with space on the left and right. Header cells have gray text on white. */
+    private static class PaddedCell extends DefaultTableCellRenderer {
+        private boolean header;
+
+        PaddedCell(boolean header) {
+            this.header = header;
+        }
+
+        @Override
+        public Component getTableCellRendererComponent(JTable table, Object value, boolean selected,
+                                                       boolean focused, int row, int column) {
+            super.getTableCellRendererComponent(table, value, selected, false, row, column);
+            setBorder(BorderFactory.createEmptyBorder(0, 12, 0, 12));
+            if (header) {
+                setForeground(MUTED);
+                setBackground(CARD);
+                setPreferredSize(new Dimension(10, 30));
+            }
+            return this;
+        }
     }
 
-    public static void showError(JLabel bar, String text) {
-        bar.setText(text);
-        bar.setForeground(ERROR_TEXT);
-        bar.setBackground(ERROR_BACK);
+    /**
+     * Makes plain panels, checkboxes and radio buttons see-through, so the white card
+     * or soft gray window behind them shows (no gray squares inside white cards).
+     * Called after a screen is built or rebuilt.
+     */
+    public static void seeThrough(Container container) {
+        for (Component child : container.getComponents()) {
+            if (child.getClass() == JPanel.class || child instanceof JCheckBox || child instanceof JRadioButton) {
+                ((JComponent) child).setOpaque(false);
+            }
+            if (child instanceof Container) {
+                seeThrough((Container) child);
+            }
+        }
     }
 
-    public static void showSuccess(JLabel bar, String text) {
-        bar.setText(text);
-        bar.setForeground(OK_TEXT);
-        bar.setBackground(OK_BACK);
+    /** A darker version of a color: shade(c, 0.9) is 10% darker. */
+    public static Color shade(Color color, double factor) {
+        return new Color((int) (color.getRed() * factor), (int) (color.getGreen() * factor),
+                (int) (color.getBlue() * factor));
     }
 }
