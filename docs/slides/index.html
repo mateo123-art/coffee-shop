@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Coffee Shop Order System – CSC110 Final Project</title>
+<link rel="stylesheet" href="lib/reveal/reset.css">
+<link rel="stylesheet" href="lib/reveal/reveal.css">
+<link rel="stylesheet" href="css/deck.css">
+</head>
+<body>
+<div class="reveal"><div class="slides">
+
+<!-- =============================== 1. THE APP & THE USER =============================== -->
+<section data-transition="fade">
+  <div class="content" style="left:130px; top:140px; width:840px;">
+    <span class="script anim-script" style="font-size:138px;">Coffee Shop</span>
+    <span class="big anim-title" style="font-size:124px; margin-top:6px;">Order System</span>
+    <p class="lead anim-rise" style="--d:.45s; margin-top:44px; max-width:780px;">
+      A Java Swing app for a <b>small coffee shop</b>. A customer builds a drink order,
+      staff move it from <b>Submitted</b> to <b>Preparing</b> to <b>Ready</b>,
+      and everything is saved to text files.
+    </p>
+    <div class="anim-rise" style="--d:.65s; margin-top:30px; display:flex; gap:12px; flex-wrap:wrap;">
+      <span class="pill">Customer</span><span class="pill">Staff</span><span class="pill">Menu</span>
+      <span class="pill light">91 tests pass</span>
+    </div>
+    <div class="anim-rise" style="--d:.85s; margin-top:96px;">
+      <div class="small" style="font-weight:600;">Presented by:</div>
+      <div style="font-size:30px; font-weight:700;">Your Name</div>
+      <div class="small">CSC110 Final Project · Wed Dec 9, 2026</div>
+    </div>
+  </div>
+
+  <div class="collage" style="left:960px; right:0;">
+    <div class="scrap tex-blue paper-shadow" data-torn data-seed="11" style="left:60px; top:-40px; width:560px; height:520px; --r:-4deg; --d:.05s;"></div>
+    <div class="scrap tex-ochre paper-shadow" data-torn data-seed="12" style="left:520px; top:110px; width:470px; height:620px; --r:6deg; --d:.15s;"></div>
+    <div class="scrap tex-teal paper-shadow" data-torn data-seed="13" style="left:180px; top:600px; width:800px; height:560px; --r:-3deg; --d:.25s;"></div>
+    <div class="scrap tex-cream paper-shadow" data-torn data-seed="14" style="left:640px; top:-30px; width:320px; height:420px; --r:8deg; --d:.2s;">
+      <img src="img/branch.svg" alt="" style="width:240px; margin:30px 0 0 30px;">
+    </div>
+    <div class="scrap cutout" data-torn data-amp="10" data-seed="15" style="left:70px; top:250px; width:820px; --r:-2deg; --d:.4s;">
+      <img src="img/app-customer.png" alt="The Customer page of the app">
+    </div>
+    <img class="scrap" src="img/beans.svg" alt="" style="left:40px; top:880px; width:210px; --r:-8deg; --d:.6s;">
+  </div>
+
+  <aside class="notes">
+    This is my Coffee Shop Order System. It is a Java Swing app for a small coffee shop.
+    A customer builds a drink order, and staff move it from Submitted to Preparing to Ready.
+    Everything is saved to text files, so it is still there after I close the app.
+    Now I will show it live. (Switch to the app: about 3 minutes.)
+  </aside>
+</section>
+
+<!-- =============================== 2. MY CLASSES AT A GLANCE =============================== -->
+<section>
+  <div class="content" style="left:110px; top:60px; width:1420px;">
+    <span class="script anim-script" style="font-size:80px;">My classes</span>
+    <span class="big anim-title" style="font-size:96px;">at a Glance</span>
+  </div>
+  <div class="content box anim-rise" style="--d:.4s; left:900px; top:78px; width:600px; padding:18px 24px;">
+    <div class="small"><b>Model</b> = data + rules, no Swing, tested without a window.
+      <b>UI</b> = what you see; it only calls the model.
+      Every name links to its file on GitHub.</div>
+  </div>
+
+  <!-- Model column -->
+  <div class="content" style="left:110px; top:290px; width:700px;">
+    <div class="group-title"><span class="tag">Model · data + rules</span></div>
+    <div class="fragment fade-up">
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Category.java">Category</a><span>kind of drink: COFFEE, ESPRESSO, TEA</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Size.java">Size</a><span>SMALL, MEDIUM, LARGE (index 0–2)</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/OrderStatus.java">OrderStatus</a><span>the 4 steps, from DRAFT to READY</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Money.java">Money</a><span>int cents ↔ "$4.50" text</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/AddOn.java">AddOn</a><span>one paid extra: name + price</span></div>
+    </div>
+    <div class="fragment fade-up">
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/MenuItem.java">MenuItem</a><span>one drink: size prices, on/off, add-ons</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Menu.java">Menu</a><span>all drinks + add-ons; combination rules</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/OrderLine.java">OrderLine</a><span>one row; locks its price on submit</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Order.java">Order</a><span>lines + status; no edits after submit</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/CoffeeShop.java">CoffeeShop</a><span>the boss: menu, draft, queue, sales</span></div>
+    </div>
+  </div>
+
+  <!-- Save / UI / Test column -->
+  <div class="content" style="left:850px; top:290px; width:700px;">
+    <div class="fragment fade-up">
+      <div class="group-title"><span class="tag">Save / load</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/data/DataStore.java">DataStore</a><span>saves + loads menu.txt, orders.txt</span></div>
+    </div>
+    <div class="fragment fade-up" style="margin-top:16px;">
+      <div class="group-title"><span class="tag">UI · Swing</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/CoffeeShopApp.java">CoffeeShopApp</a><span>main: loads data, opens the window</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/CustomerPanel.java">CustomerPanel</a><span>build and submit the draft order</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/StaffPanel.java">StaffPanel</a><span>queue, status buttons, receipt, sales</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/MenuPanel.java">MenuPanel</a><span>add + edit drinks and add-ons</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/Style.java">Style</a><span>colors, font, cards, tables</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/RoundButton.java">RoundButton</a><span>pill button that paints itself</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/RoundPanel.java">RoundPanel</a><span>white rounded section</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/RoundTextField.java">RoundTextField</a><span>rounded text box</span></div>
+      <div class="cls-row"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/MessageBar.java">MessageBar</a><span>red / green message at the top</span></div>
+    </div>
+    <div class="fragment fade-up" style="margin-top:16px;">
+      <div class="group-title"><span class="tag">Test</span></div>
+      <div class="cls-row"><a class="pill light" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/test/ModelTest.java">ModelTest</a><span>91 rule checks, prints PASS / FAIL</span></div>
+    </div>
+  </div>
+
+  <div class="collage" style="left:1580px; right:0;">
+    <div class="scrap tex-teal paper-shadow" data-torn data-seed="21" style="left:20px; top:-30px; width:360px; height:520px; --r:3deg; --d:.05s;"></div>
+    <div class="scrap tex-cream paper-shadow" data-torn data-seed="22" style="left:-10px; top:380px; width:330px; height:430px; --r:-5deg; --d:.15s;">
+      <img src="img/branch.svg" alt="" style="width:230px; margin:40px 0 0 40px;">
+    </div>
+    <div class="scrap tex-blue paper-shadow" data-torn data-seed="23" style="left:60px; top:760px; width:330px; height:380px; --r:4deg; --d:.25s;"></div>
+    <img class="scrap" src="img/beans.svg" alt="" style="left:70px; top:250px; width:190px; --r:12deg; --d:.4s;">
+  </div>
+
+  <aside class="notes">
+    These are all my classes. The model classes hold the data and every rule, and they have no Swing code,
+    so ModelTest can check them without a window. CoffeeShop is the boss: the screens only talk to it.
+    The UI classes show things and pass clicks to the model.
+  </aside>
+</section>
+
+<!-- =============================== 3. STEERING 1: BEGINNER CODE =============================== -->
+<section>
+  <div class="collage" style="left:0; width:360px;">
+    <div class="scrap tex-ochre paper-shadow" data-torn data-seed="31" style="left:-30px; top:-20px; width:360px; height:470px; --r:-3deg; --d:.05s;"></div>
+    <div class="scrap tex-blue paper-shadow" data-torn data-seed="32" style="left:10px; top:380px; width:330px; height:420px; --r:4deg; --d:.15s;"></div>
+    <div class="scrap tex-cream paper-shadow" data-torn data-seed="33" style="left:-20px; top:740px; width:360px; height:380px; --r:-2deg; --d:.25s;">
+      <img src="img/branch.svg" alt="" style="width:200px; margin:30px 0 0 70px;">
+    </div>
+    <img class="scrap" src="img/beans.svg" alt="" style="left:80px; top:250px; width:200px; --r:-10deg; --d:.4s;">
+  </div>
+
+  <div class="content" style="left:410px; top:52px; width:1440px;">
+    <span class="script anim-script" style="font-size:60px;">Steering → code · 1</span>
+    <span class="big anim-title" style="font-size:84px; margin-top:4px;">Beginner code only</span>
+  </div>
+
+  <div class="content points" style="left:410px; top:236px; width:1440px;">
+    <div class="point fragment fade-up"><div class="num">01</div><div><h4>Claude wrote</h4>
+      <p><code class="inline">Money.parse</code> checked a price with a regex:<br><code class="inline">\d+(\.\d{1,2})?</code></p></div></div>
+    <div class="point fragment fade-up"><div class="num">02</div><div><h4>I changed</h4>
+      <p>My rule for the build: beginner CSC110 code only (ArrayList, if/else, loops, exceptions).</p></div></div>
+    <div class="point fragment fade-up"><div class="num">03</div><div><h4>So now</h4>
+      <p>A plain loop, <code class="inline">isAllDigits</code>, checks each character. Bad text throws
+      "Please enter a price like 4.50." (rule I1)</p></div></div>
+    <div class="point fragment fade-up"><div class="num">04</div><div><h4>CSC110 concept</h4>
+      <p><code class="inline">for</code> loop over a String, <code class="inline">charAt</code>, comparing chars, throwing exceptions.</p></div></div>
+  </div>
+
+  <div class="content fragment fade-up" style="left:410px; top:560px; width:1440px;">
+    <div class="code-win">
+      <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="tab">Money.java</span>
+        <span class="where"><a href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Money.java#L73-L80">src/model/Money.java · lines 73–80 ↗</a></span></div>
+<pre class="vscode"><code class="language-java" data-line-numbers="4" data-ln-start-from="73" data-trim data-noescape>
+    private static boolean isAllDigits(String text) {
+        for (int i = 0; i &lt; text.length(); i++) {
+            char c = text.charAt(i);
+            if (c &lt; '0' || c &gt; '9') {
+                return false;
+            }
+        }
+        return true;
+</code></pre>
+    </div>
+    <p class="small" style="margin-top:18px;"><b>Checked:</b> 14 Money tests pass. "4.5" → 450 cents; "abc", "4.555" and "4.5.0" are rejected.</p>
+  </div>
+
+  <aside class="notes">
+    Claude first checked prices with a regex. I asked for beginner CSC110 code, so now isAllDigits looks at
+    each character in a for loop. If the text is not a price, Money.parse throws an exception, and its message
+    is what the user sees. Fourteen Money tests check it.
+  </aside>
+</section>
+
+<!-- =============================== 4. STEERING 2: HIDE ADD-ONS =============================== -->
+<section>
+  <div class="collage" style="left:0; width:370px;">
+    <div class="scrap tex-teal paper-shadow" data-torn data-seed="41" style="left:-30px; top:-30px; width:380px; height:520px; --r:3deg; --d:.05s;"></div>
+    <div class="scrap tex-rust paper-shadow" data-torn data-seed="42" style="left:0; top:700px; width:360px; height:420px; --r:-4deg; --d:.15s;"></div>
+    <div class="scrap cutout" data-torn data-amp="9" data-seed="43" style="left:24px; top:150px; --r:-2deg; --d:.35s; padding:12px;">
+      <div style="width:290px; height:640px; background:url(img/app-customer.png) no-repeat; background-size:1440px auto; background-position:-18px -100px;"></div>
+    </div>
+  </div>
+
+  <div class="content" style="left:430px; top:52px; width:1420px;">
+    <span class="script anim-script" style="font-size:60px;">Steering → code · 2</span>
+    <span class="big anim-title" style="font-size:84px; margin-top:4px;">Hide it, keep the rule</span>
+  </div>
+
+  <div class="content points" style="left:430px; top:236px; width:1420px;">
+    <div class="point fragment fade-up"><div class="num">01</div><div><h4>Claude built</h4>
+      <p>The Customer page showed every add-on. Tea + Extra Shot was only stopped after clicking Add (rule C2).</p></div></div>
+    <div class="point fragment fade-up"><div class="num">02</div><div><h4>I changed</h4>
+      <p>Show only what the picked drink can have, but keep the rule in the model too.</p></div></div>
+    <div class="point fragment fade-up"><div class="num">03</div><div><h4>So now</h4>
+      <p>Each <code class="inline">MenuItem</code> keeps <code class="inline">allowedAddOns</code>. Menu throws
+      "Mocha cannot have Oat Milk." (<a href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Menu.java#L131-L134">C4 ↗</a>), and submit checks again.</p></div></div>
+    <div class="point fragment fade-up"><div class="num">04</div><div><h4>CSC110 concept</h4>
+      <p><code class="inline">ArrayList&lt;String&gt;</code>, for-each loop, a boolean method, encapsulation.</p></div></div>
+  </div>
+
+  <div class="content fragment fade-up" style="left:430px; top:560px; width:1420px;">
+    <div class="code-win">
+      <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="tab">MenuItem.java</span>
+        <span class="where"><a href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/MenuItem.java#L149-L156">src/model/MenuItem.java · lines 149–156 ↗</a></span></div>
+<pre class="vscode"><code class="language-java" data-line-numbers="3" data-ln-start-from="149" data-trim data-noescape>
+    public boolean allowsAddOn(String addOnName) {
+        for (String allowed : allowedAddOns) {
+            if (allowed.equalsIgnoreCase(addOnName)) {
+                return true;
+            }
+        }
+        return false;
+    }
+</code></pre>
+    </div>
+    <p class="small" style="margin-top:18px;"><b>Checked:</b> 11 "Allowed add-ons" tests pass. A draft with an add-on staff later stopped cannot be submitted.</p>
+  </div>
+
+  <aside class="notes">
+    At first the Customer page showed every add-on, and tea with Extra Shot only failed after clicking Add.
+    I asked to hide what a drink can't have, but to keep the rule in the model too. Now each MenuItem keeps a
+    list of allowed add-ons, and allowsAddOn checks it with a for-each loop. Even if the screen is wrong,
+    Menu and Order still stop a bad order.
+  </aside>
+</section>
+
+<!-- =============================== 5. STEERING 3: NO LIBRARY =============================== -->
+<section>
+  <div class="collage" style="left:0; width:370px;">
+    <div class="scrap tex-blue paper-shadow" data-torn data-seed="51" style="left:-20px; top:-30px; width:370px; height:440px; --r:-4deg; --d:.05s;"></div>
+    <div class="scrap tex-ochre paper-shadow" data-torn data-seed="52" style="left:-30px; top:560px; width:390px; height:560px; --r:3deg; --d:.15s;"></div>
+    <div class="scrap cutout" data-torn data-amp="8" data-seed="53" style="left:30px; top:120px; --r:3deg; --d:.35s; padding:12px;">
+      <div style="width:290px; height:290px; background:url(img/app-staff.png) no-repeat; background-size:1200px auto; background-position:-890px -104px;"></div>
+    </div>
+    <div class="scrap cutout" data-torn data-amp="6" data-seed="54" style="left:20px; top:560px; --r:-3deg; --d:.5s; padding:10px;">
+      <div style="width:300px; height:52px; background:url(img/app-staff.png) no-repeat; background-size:1200px auto; background-position:-450px -4px;"></div>
+    </div>
+    <img class="scrap" src="img/beans.svg" alt="" style="left:120px; top:760px; width:200px; --r:8deg; --d:.6s;">
+  </div>
+
+  <div class="content" style="left:430px; top:52px; width:1420px;">
+    <span class="script anim-script" style="font-size:60px;">Steering → code · 3</span>
+    <span class="big anim-title" style="font-size:84px; margin-top:4px;">No library: I draw it</span>
+  </div>
+
+  <div class="content points" style="left:430px; top:236px; width:1420px;">
+    <div class="point fragment fade-up"><div class="num">01</div><div><h4>Claude suggested</h4>
+      <p>For a soft look like the Mac Calculator: add the FlatLaf library (its "Recommended" option).</p></div></div>
+    <div class="point fragment fade-up"><div class="num">02</div><div><h4>I changed</h4>
+      <p>No library: plain Java, I draw the shapes myself. Light theme.</p></div></div>
+    <div class="point fragment fade-up"><div class="num">03</div><div><h4>So now</h4>
+      <p><code class="inline">RoundButton extends JButton</code> and overrides
+      <code class="inline">paintComponent</code> to paint a pill. RoundPanel and RoundTextField do the same.</p></div></div>
+    <div class="point fragment fade-up"><div class="num">04</div><div><h4>CSC110 concept</h4>
+      <p>Inheritance (<code class="inline">extends</code>), overriding a method, calling <code class="inline">super</code>.</p></div></div>
+  </div>
+
+  <div class="content fragment fade-up" style="left:430px; top:560px; width:1420px;">
+    <div class="code-win">
+      <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="tab">RoundButton.java</span>
+        <span class="where"><a href="https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/RoundButton.java#L62-L67">src/ui/RoundButton.java · lines 62–67 ↗</a></span></div>
+<pre class="vscode"><code class="language-java" data-line-numbers="3" data-ln-start-from="62" data-trim data-noescape>
+    g2.setColor(color);
+    int h = getHeight();
+    g2.fillRoundRect(0, 0, getWidth(), h, h, h);   // corners as round as the height = a pill
+    g2.dispose();
+}
+super.paintComponent(g);   // the text
+</code></pre>
+    </div>
+    <p class="small" style="margin-top:18px;"><b>Checked:</b> every page was clicked through again after the change, and all 91 tests still pass.</p>
+  </div>
+
+  <aside class="notes">
+    For the soft Mac look, Claude recommended a library called FlatLaf. I chose no library: plain Java only. RoundButton extends JButton and overrides paintComponent: it paints a pill shape first,
+    then super.paintComponent paints the text on top.
+  </aside>
+</section>
+
+<!-- =============================== 6. MY DATA =============================== -->
+<section>
+  <div class="content" style="left:110px; top:52px; width:1420px;">
+    <span class="script anim-script" style="font-size:60px;">What gets saved</span>
+    <span class="big anim-title" style="font-size:96px; margin-top:4px;">My Data</span>
+  </div>
+
+  <div class="content box fragment fade-up" style="left:110px; top:232px; width:900px; padding:18px 24px;">
+    <div class="label" style="margin-bottom:6px;">Key fields · money is int cents (exact math)</div>
+    <table class="fields">
+      <tr><td>MenuItem.sizePrices</td><td>int[3]</td><td>index = size.ordinal()</td></tr>
+      <tr><td>MenuItem.sizeOn</td><td>boolean[3]</td><td>off keeps its price</td></tr>
+      <tr><td>MenuItem.allowedAddOns</td><td>ArrayList&lt;String&gt;</td><td>names, saved as text</td></tr>
+      <tr><td>OrderLine.lockedUnitPrice</td><td>int</td><td>0 = draft, then agreed price</td></tr>
+      <tr><td>Order.status</td><td>OrderStatus</td><td>enum: typo won't compile</td></tr>
+      <tr><td>CoffeeShop.nextOrderNumber</td><td>int</td><td>saved: never reused</td></tr>
+    </table>
+  </div>
+
+  <div class="content box fragment fade-up" style="left:1036px; top:232px; width:530px; padding:18px 24px;">
+    <div class="label">Saved</div>
+    <p class="small" style="margin:4px 0 14px;">Drinks (prices, sizes on, available, allowed add-ons), add-ons,
+      every order with its lines and locked prices, statuses, the draft, and the next order number.</p>
+    <div class="label">Calculated, never saved</div>
+    <p class="small" style="margin:4px 0 0;">Draft prices (they follow the menu), line price = unit × qty,
+      order total, completed count and sales total. Fresh every time, so never stale.</p>
+  </div>
+
+  <div class="content fragment fade-up" style="left:110px; top:640px; width:1456px;">
+    <div class="code-win" style="margin-bottom:16px;">
+      <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="tab">menu.txt</span><span class="where">data/menu.txt · my real file</span></div>
+<pre class="savefile" data-start="3">
+ITEM|Espresso|ESPRESSO|true|300|0|0|SMALL|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Green Tea|TEA|true|325|375|425|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+</pre>
+    </div>
+    <div class="code-win">
+      <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+        <span class="tab">orders.txt</span><span class="where">written by DataStore in the save → reopen test</span></div>
+<pre class="savefile" data-start="1">
+NEXT|1004
+ORDER|1001|SUBMITTED
+LINE|1001|Latte|COFFEE|MEDIUM|2|560|Oat Milk,Vanilla Syrup
+</pre>
+    </div>
+  </div>
+
+  <div class="collage" style="left:1600px; right:0;">
+    <div class="scrap tex-cream paper-shadow" data-torn data-seed="61" style="left:10px; top:-30px; width:340px; height:460px; --r:4deg; --d:.05s;">
+      <img src="img/branch.svg" alt="" style="width:220px; margin:40px 0 0 50px;">
+    </div>
+    <div class="scrap tex-teal paper-shadow" data-torn data-seed="62" style="left:-10px; top:380px; width:340px; height:420px; --r:-3deg; --d:.15s;"></div>
+    <div class="scrap tex-ochre paper-shadow" data-torn data-seed="63" style="left:30px; top:760px; width:320px; height:380px; --r:5deg; --d:.25s;"></div>
+    <img class="scrap" src="img/beans.svg" alt="" style="left:60px; top:560px; width:200px; --r:-6deg; --d:.4s;">
+  </div>
+
+  <aside class="notes">
+    Money is stored as int cents, so the math is always exact. A drink keeps its prices in an int array,
+    and the size's ordinal is the index. Espresso's 0 prices mean those sizes never had a price. The save file is plain text: one record per line, with a bar
+    between the fields. Totals and sales are calculated every time and never saved, so they can't go stale.
+  </aside>
+</section>
+
+<!-- =============================== 7. RESULT + THANK YOU =============================== -->
+<section>
+  <div class="collage" style="left:0; width:360px;">
+    <div class="scrap tex-teal paper-shadow" data-torn data-seed="71" style="left:-30px; top:-30px; width:370px; height:560px; --r:-3deg; --d:.05s;"></div>
+    <div class="scrap tex-cream paper-shadow" data-torn data-seed="72" style="left:-10px; top:470px; width:350px; height:640px; --r:3deg; --d:.15s;">
+      <svg viewBox="0 0 260 300" style="width:240px; margin:40px 0 0 50px;" aria-hidden="true">
+        <g class="steam" fill="none" stroke="#7A5A48" stroke-width="5" stroke-linecap="round">
+          <path d="M95 110 C80 85 110 70 95 40"/><path d="M130 110 C115 80 145 65 130 30"/><path d="M165 110 C150 85 180 70 165 40"/>
+        </g>
+        <path d="M60 130 H200 V190 C200 240 165 265 130 265 C95 265 60 240 60 190Z" fill="#F7EFE4" stroke="#3B2A20" stroke-width="5"/>
+        <path d="M200 150 C240 150 240 210 198 210" fill="none" stroke="#3B2A20" stroke-width="5"/>
+        <path d="M40 270 H220" stroke="#3B2A20" stroke-width="5" stroke-linecap="round"/>
+        <path d="M70 150 H190" stroke="#A06D4C" stroke-width="10" stroke-opacity=".5"/>
+      </svg>
+    </div>
+    <img class="scrap" src="img/beans.svg" alt="" style="left:90px; top:330px; width:200px; --r:10deg; --d:.4s;">
+  </div>
+
+  <div class="content" style="left:430px; top:52px; width:1420px;">
+    <span class="script anim-script" style="font-size:60px;">How I checked it</span>
+    <span class="big anim-title" style="font-size:96px; margin-top:4px;">91 passed, 0 failed</span>
+  </div>
+
+  <div class="content box fragment fade-up" style="left:430px; top:250px; width:560px;">
+    <div class="label" style="margin-bottom:12px;">./test.sh → ModelTest</div>
+    <p class="small" style="margin:0 0 14px;">91 checks in 9 groups. No Swing needed, because the rules live in the model.</p>
+    <p class="small" style="margin:0 0 14px;">Error tests compare the <b>exact message</b> the user sees, like "Quantity must be from 1 to 20."</p>
+    <p class="small" style="margin:0 0 14px;">One test saves a shop, opens it again, and checks the menu, orders, locked prices and draft are the same.</p>
+    <p class="small" style="margin:0;">The 3 pages were also checked by clicking the real buttons.</p>
+  </div>
+
+  <div class="content fragment fade-up" style="left:1040px; top:250px; width:800px;">
+    <div class="label" style="margin-bottom:14px;">PASS checks per test group</div>
+    <div class="chart">
+      <div class="bar"><b>14</b><i style="height:73.7%; --d:.1s"></i></div>
+      <div class="bar"><b>11</b><i style="height:57.9%; --d:.18s"></i></div>
+      <div class="bar"><b>9</b><i style="height:47.4%; --d:.26s"></i></div>
+      <div class="bar"><b>3</b><i style="height:15.8%; --d:.34s"></i></div>
+      <div class="bar"><b>19</b><i style="height:100%; --d:.42s"></i></div>
+      <div class="bar"><b>8</b><i style="height:42.1%; --d:.5s"></i></div>
+      <div class="bar"><b>4</b><i style="height:21.1%; --d:.58s"></i></div>
+      <div class="bar"><b>11</b><i style="height:57.9%; --d:.66s"></i></div>
+      <div class="bar"><b>12</b><i style="height:63.2%; --d:.74s"></i></div>
+    </div>
+    <div class="chart-labels"><span>Money</span><span>Menu</span><span>Sizes</span><span>Combos</span><span>Orders</span><span>Status</span><span>Sales</span><span>Add-ons</span><span>Save + load</span></div>
+  </div>
+
+  <div class="content fragment fade-up" style="left:1040px; top:850px; width:800px; text-align:right;">
+    <span class="script" style="font-size:72px;">Thank you!</span>
+    <span class="big" style="font-size:52px; margin-top:6px;">Questions?</span>
+  </div>
+
+  <aside class="notes">
+    I run ./test.sh, and 91 checks pass with 0 failures. Error tests compare the exact message the user sees.
+    One test saves a shop, opens it again, and checks that everything is the same.
+    A small scratch program outside the repo also clicked the real buttons and checked the messages. Thank you. Any questions?
+  </aside>
+</section>
+
+</div></div>
+
+<script src="lib/reveal/reveal.js"></script>
+<script src="lib/reveal/plugin/highlight/highlight.js"></script>
+<script src="lib/reveal/plugin/notes/notes.js"></script>
+<script src="js/collage.js"></script>
+<script>
+  Reveal.initialize({
+    width: 1920, height: 1080, margin: 0, minScale: 0.1, maxScale: 2,
+    center: false, hash: true, controls: true, progress: true, slideNumber: "c/t",
+    transition: "slide", transitionSpeed: "default", backgroundTransition: "fade",
+    pdfSeparateFragments: false,
+    pdfMaxPagesPerSlide: 1,   // collage pieces hang past the edge on purpose; keep one PDF page per slide
+    fragments: !location.search.includes("all"),   // index.html?all shows every step at once
+    highlight: { highlightOnLoad: true },
+    plugins: [RevealHighlight, RevealNotes]
+  }).then(() => {
+    colorSaveFiles();   // after the highlight plugin, so it does not re-process these lines
+    // fonts must be loaded before measuring the collage pieces
+    document.fonts.ready.then(() => { tearAll(); document.documentElement.classList.add("deck-ready"); });
+  });
+</script>
+</body>
+</html>
