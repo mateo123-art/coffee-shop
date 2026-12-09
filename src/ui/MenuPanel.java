@@ -14,7 +14,6 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
-import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import model.*;
@@ -32,11 +31,16 @@ public class MenuPanel extends JPanel {
     // Menu items table
     private DefaultTableModel itemModel = new DefaultTableModel(
             new String[] {"Name", "Category", "Available", "Small", "Medium", "Large", "Add-ons"}, 0);
-    private JTable itemTable = new JTable(itemModel);
+    private SoftTable itemTable = new SoftTable(itemModel, "No drinks on the menu.");
+
+    private JTextField searchField = new RoundTextField(16);
+    private JComboBox<String> typeBox = Style.typeBox();
+    private JLabel countLabel = Style.hint("");
+    private ArrayList<MenuItem> shownItems = new ArrayList<>();   // shownItems.get(row) is the drink in that table row
 
     // "New drink" form. Index i of the arrays belongs to Size.values()[i].
     private JTextField newNameField = new RoundTextField(11);
-    private JComboBox<Category> newCategoryBox = new JComboBox<>(Category.values());
+    private JComboBox<Category> newCategoryBox = new RoundComboBox<>(Category.values());
     private JCheckBox[] newSizeBoxes = new JCheckBox[3];
     private JTextField[] newPriceFields = new JTextField[3];
     private JPanel newAddOnPanel = new JPanel(new GridLayout(0, 2, 4, 0));
@@ -48,15 +52,20 @@ public class MenuPanel extends JPanel {
     private JLabel editTitle = new JLabel("Edit drink");
     private JRadioButton yesButton = new JRadioButton("Yes");
     private JRadioButton noButton = new JRadioButton("No");
+    private ButtonGroup yesNoGroup = new ButtonGroup();
     private JCheckBox[] onBoxes = new JCheckBox[3];
     private JLabel[] priceLabels = new JLabel[3];
     private JTextField[] sizePriceFields = new JTextField[3];
     private JButton[] setButtons = new JButton[3];
+    private RoundButton removeButton = new RoundButton("Remove drink");
+    private JTextField amountField = new RoundTextField(3);
+    private RoundButton plusButton = new RoundButton("+ Add");
+    private RoundButton minusButton = new RoundButton("− Subtract");
     private JPanel editAddOnPanel = new JPanel(new GridLayout(0, 2, 4, 0));
 
     // Add-ons
     private DefaultTableModel addOnModel = new DefaultTableModel(new String[] {"Name", "Price"}, 0);
-    private JTable addOnTable = new JTable(addOnModel);
+    private SoftTable addOnTable = new SoftTable(addOnModel, "No add-ons yet.");
     private JTextField addOnPriceField = new RoundTextField(5);
     private JTextField newAddOnNameField = new RoundTextField(9);
     private JTextField newAddOnPriceField = new RoundTextField(5);
@@ -68,8 +77,8 @@ public class MenuPanel extends JPanel {
         this.shop = shop;
         this.store = store;
         setLayout(new BorderLayout(16, 16));
-        setBorder(BorderFactory.createEmptyBorder(8, 20, 20, 20));
-        add(message, BorderLayout.NORTH);
+        setBorder(BorderFactory.createEmptyBorder(6, 24, 24, 24));
+        add(Style.pageHeader("Menu", message), BorderLayout.NORTH);
 
         JPanel center = new JPanel(new BorderLayout(14, 14));
         center.add(buildItemsCard(), BorderLayout.CENTER);
@@ -87,15 +96,29 @@ public class MenuPanel extends JPanel {
 
     private JPanel buildItemsCard() {
         JPanel card = Style.card("Menu items");
-        card.add(Style.table(itemTable), BorderLayout.CENTER);
-        itemTable.getColumnModel().getColumn(6).setPreferredWidth(300);   // Add-ons
+        JPanel searchRow = Style.row();
+        searchRow.add(Style.hint("Search"));
+        searchRow.add(searchField);
+        searchRow.add(typeBox);
+        searchRow.add(countLabel);
+        JPanel list = new JPanel(new BorderLayout(0, 8));
+        list.add(searchRow, BorderLayout.NORTH);
+        list.add(itemTable.inScrollPane(), BorderLayout.CENTER);
+        card.add(list, BorderLayout.CENTER);
+        Style.onTyping(searchField, () -> refresh());
+        typeBox.addActionListener(e -> refresh());
+        itemTable.setColumnWidths(330, 100, 80, 90, 90, 90, 340);
         card.add(Style.hint("Click a drink to edit it below.  \"off ($5.00)\" = size turned off, price kept."),
                 BorderLayout.SOUTH);
 
         itemTable.getSelectionModel().addListSelectionListener(e -> {
             int row = itemTable.getSelectedRow();
             if (!updating && row != -1) {
-                selectedName = shop.getMenu().getItems().get(row).getName();
+                selectedName = shownItems.get(row).getName();
+                for (JTextField field : sizePriceFields) {
+                    field.setText("");   // a price typed for another drink must not be used here
+                }
+                amountField.setText("");
                 showSelectedItem();
             }
         });
@@ -110,10 +133,10 @@ public class MenuPanel extends JPanel {
         JLabel categoryLabel = Style.hint("Category");
         nameLabel.setPreferredSize(new java.awt.Dimension(70, 28));       // same width, so the boxes line up
         categoryLabel.setPreferredSize(new java.awt.Dimension(70, 28));
-        JPanel nameRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JPanel nameRow = Style.row();
         nameRow.add(nameLabel);
         nameRow.add(newNameField);
-        JPanel categoryRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JPanel categoryRow = Style.row();
         categoryRow.add(categoryLabel);
         categoryRow.add(newCategoryBox);
         form.add(leftAligned(nameRow));
@@ -152,13 +175,13 @@ public class MenuPanel extends JPanel {
         JPanel form = new JPanel();
         form.setLayout(new BoxLayout(form, BoxLayout.Y_AXIS));
 
-        JPanel availableRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
-        ButtonGroup group = new ButtonGroup();
-        group.add(yesButton);
-        group.add(noButton);
+        JPanel availableRow = Style.row();
+        yesNoGroup.add(yesButton);
+        yesNoGroup.add(noButton);
         availableRow.add(Style.hint("Available"));
         availableRow.add(yesButton);
         availableRow.add(noButton);
+        availableRow.add(removeButton);
         form.add(leftAligned(availableRow));
 
         // A grid: one row per size: checkbox (ticked = the size is on), price, new price box, Set.
@@ -171,7 +194,7 @@ public class MenuPanel extends JPanel {
             setButtons[i] = new RoundButton("Set");
             onBoxes[i].setPreferredSize(new java.awt.Dimension(95, 28));      // same width on every row,
             priceLabels[i].setPreferredSize(new java.awt.Dimension(60, 28));  // so the rows line up
-            JPanel sizeRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+            JPanel sizeRow = Style.row();
             sizeRow.add(onBoxes[i]);
             sizeRow.add(priceLabels[i]);
             sizeRow.add(sizePriceFields[i]);
@@ -185,6 +208,13 @@ public class MenuPanel extends JPanel {
         form.add(leftAligned(Style.hint("Sizes (ticked = on, off keeps its price)")));
         form.add(leftAligned(grid));
 
+        JPanel amountRow = Style.row();
+        amountRow.add(Style.hint("All sizes"));
+        amountRow.add(amountField);
+        amountRow.add(plusButton);
+        amountRow.add(minusButton);
+        form.add(leftAligned(amountRow));
+
         form.add(leftAligned(Style.hint("Add-ons it can have")));
         form.add(leftAligned(editAddOnPanel));
 
@@ -193,24 +223,27 @@ public class MenuPanel extends JPanel {
 
         yesButton.addActionListener(e -> setAvailable(true));
         noButton.addActionListener(e -> setAvailable(false));
+        removeButton.addActionListener(e -> removeDrink());
+        plusButton.addActionListener(e -> changeAllSizes(true));
+        minusButton.addActionListener(e -> changeAllSizes(false));
         return card;
     }
 
     private JPanel buildAddOnsCard() {
         JPanel card = Style.card("Add-ons");
-        card.add(Style.table(addOnTable), BorderLayout.CENTER);
+        card.add(addOnTable.inScrollPane(), BorderLayout.CENTER);
 
         JPanel bottom = new JPanel(new GridLayout(3, 1, 0, 4));
-        JPanel priceRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JPanel priceRow = Style.row();
         JButton setButton = new RoundButton("Set");
         priceRow.add(Style.hint("New price"));
         priceRow.add(addOnPriceField);
         priceRow.add(setButton);
         bottom.add(priceRow);
 
-        JPanel addRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JPanel addRow = Style.row();
         JButton addButton = new RoundButton("Add");
-        bottom.add(Style.hint("  Add a new add-on (name, price)"));
+        bottom.add(Style.hint("Add a new add-on (name, price)"));
         addRow.add(newAddOnNameField);
         addRow.add(newAddOnPriceField);
         addRow.add(addButton);
@@ -230,6 +263,11 @@ public class MenuPanel extends JPanel {
         return row;
     }
 
+    /** Removes an old message. Called when the user opens another page. */
+    public void clearMessage() {
+        message.clear();
+    }
+
     // ---------------- Refresh ----------------
 
     public void refresh() {
@@ -237,21 +275,23 @@ public class MenuPanel extends JPanel {
 
         updating = true;
         itemModel.setRowCount(0);
-        for (MenuItem item : menu.getItems()) {
+        shownItems = menu.searchItems(searchField.getText(), Style.pickedType(typeBox));
+        countLabel.setText(shownItems.size() + " of " + menu.getItems().size() + " drinks");
+        for (MenuItem item : shownItems) {
             String available = "No";
             if (item.isAvailable()) {
                 available = "Yes";
             }
             itemModel.addRow(new Object[] {
-                item.getName(), item.getCategory(), available,
+                item.getName(), Style.words(item.getCategory()), available,
                 priceText(item, Size.SMALL), priceText(item, Size.MEDIUM), priceText(item, Size.LARGE),
                 addOnsText(item)
             });
         }
         // Select the same drink again (refilling the table clears the selection).
-        for (int i = 0; i < menu.getItems().size(); i++) {
-            if (menu.getItems().get(i).getName().equals(selectedName)) {
-                itemTable.setRowSelectionInterval(i, i);
+        for (int i = 0; i < shownItems.size(); i++) {
+            if (shownItems.get(i).getName().equals(selectedName)) {
+                itemTable.showRow(i);
             }
         }
         updating = false;
@@ -325,6 +365,10 @@ public class MenuPanel extends JPanel {
         boolean hasItem = selectedName != null;
         yesButton.setEnabled(hasItem);
         noButton.setEnabled(hasItem);
+        removeButton.setEnabled(hasItem);
+        amountField.setEnabled(hasItem);
+        plusButton.setEnabled(hasItem);
+        minusButton.setEnabled(hasItem);
         for (int i = 0; i < 3; i++) {
             onBoxes[i].setEnabled(hasItem);
             sizePriceFields[i].setEnabled(hasItem);
@@ -334,6 +378,7 @@ public class MenuPanel extends JPanel {
 
         if (!hasItem) {
             editTitle.setText("Edit drink (click a drink above)");
+            yesNoGroup.clearSelection();
             for (int i = 0; i < 3; i++) {
                 onBoxes[i].setSelected(false);
                 priceLabels[i].setText("");
@@ -385,6 +430,8 @@ public class MenuPanel extends JPanel {
             shop.getMenu().addItem(newNameField.getText(), category, prices[0], prices[1], prices[2], addOns);
             store.save(shop);
             selectedName = newNameField.getText().trim();
+            searchField.setText("");        // show all drinks, so the new one can be seen
+            typeBox.setSelectedIndex(0);
             message.showSuccess("Added " + selectedName + ".");
 
             newNameField.setText("");
@@ -428,6 +475,45 @@ public class MenuPanel extends JPanel {
             } else {
                 message.showSuccess(item.getName() + " is now unavailable.");
             }
+            refresh();
+        } catch (RuntimeException e) {
+            message.showError(e.getMessage());
+        }
+    }
+
+    /** F22: asks first, then removes the selected drink. The shop checks M10. */
+    private void removeDrink() {
+        try {
+            String name = selectedName;
+            shop.checkCanRemove(name);   // do not ask a question if the answer is no anyway
+            int answer = Style.ask(this, "Remove " + name + " from the menu? You cannot undo this.",
+                    "Remove drink", "Remove", "Cancel");
+            if (answer == 0) {   // 0 = the first button, Remove
+                shop.removeItem(name);
+                store.save(shop);
+                selectedName = null;
+                message.showSuccess(name + " was removed from the menu.");
+                refresh();
+            }
+        } catch (RuntimeException e) {
+            message.showError(e.getMessage());
+        }
+    }
+
+    /** F24, M8: adds the amount to every size that is on, or subtracts it. */
+    private void changeAllSizes(boolean add) {
+        try {
+            MenuItem item = shop.getMenu().findItem(selectedName);
+            int cents = Money.parse(amountField.getText());
+            if (add) {
+                item.addToAllSizes(cents);
+                message.showSuccess("Added " + Money.format(cents) + " to every size of " + item.getName() + ".");
+            } else {
+                item.subtractFromAllSizes(cents);
+                message.showSuccess("Subtracted " + Money.format(cents) + " from every size of " + item.getName() + ".");
+            }
+            store.save(shop);
+            amountField.setText("");
             refresh();
         } catch (RuntimeException e) {
             message.showError(e.getMessage());

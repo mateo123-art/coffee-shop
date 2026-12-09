@@ -1,7 +1,7 @@
 package data;
 
 import java.io.File;
-import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.ArrayList;
 import java.util.Scanner;
@@ -72,8 +72,8 @@ public class DataStore {
 
     private PrintWriter openForWriting(String fileName) {
         try {
-            return new PrintWriter(new File(folder, fileName));
-        } catch (FileNotFoundException e) {
+            return new PrintWriter(new File(folder, fileName), "UTF-8");   // UTF-8 keeps letters like è
+        } catch (IOException e) {
             throw new IllegalStateException("Could not save " + fileName + ".");
         }
     }
@@ -182,10 +182,36 @@ public class DataStore {
 
     private Scanner openForReading(File file) {
         try {
-            return new Scanner(file);
-        } catch (FileNotFoundException e) {
+            return new Scanner(file, "UTF-8");
+        } catch (IOException e) {
             throw new IllegalStateException("Could not read " + file.getName() + ".");
         }
+    }
+
+    // ---------------- Dark mode ----------------
+
+    /** Remembers light or dark in settings.txt: THEME|DARK or THEME|LIGHT. */
+    public void saveDarkMode(boolean dark) {
+        new File(folder).mkdirs();
+        PrintWriter out = openForWriting("settings.txt");
+        if (dark) {
+            out.println("THEME|DARK");
+        } else {
+            out.println("THEME|LIGHT");
+        }
+        out.close();
+    }
+
+    /** True if the app was last used in dark mode. No settings.txt yet means light. */
+    public boolean loadDarkMode() {
+        File file = new File(folder, "settings.txt");
+        if (!file.exists()) {
+            return false;
+        }
+        Scanner in = openForReading(file);
+        boolean dark = in.hasNextLine() && in.nextLine().equals("THEME|DARK");
+        in.close();
+        return dark;
     }
 
     // ---------------- Names ----------------

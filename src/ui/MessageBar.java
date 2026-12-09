@@ -14,6 +14,12 @@ public class MessageBar extends RoundPanel {
         add(label, BorderLayout.CENTER);
     }
 
+    /** Back to empty. Used when the user opens another page. */
+    public void clear() {
+        label.setText(" ");
+        setFill(null);
+    }
+
     public void showError(String text) {
         label.setText(text);
         label.setForeground(Style.ERROR_TEXT);

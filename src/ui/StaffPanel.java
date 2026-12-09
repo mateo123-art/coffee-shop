@@ -10,9 +10,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
@@ -27,11 +25,11 @@ public class StaffPanel extends JPanel {
     private DataStore store;
 
     private MessageBar message = new MessageBar();
-    private JComboBox<String> filterBox = new JComboBox<>(new String[] {"All", "Submitted", "Preparing", "Ready"});
+    private JComboBox<String> filterBox = new RoundComboBox<>(new String[] {"All", "Submitted", "Preparing", "Ready"});
     private JTextField findField = new RoundTextField(6);
     private DefaultTableModel tableModel = new DefaultTableModel(
             new String[] {"Order #", "Status", "Drinks", "Total"}, 0);
-    private JTable table = new JTable(tableModel);
+    private SoftTable table = new SoftTable(tableModel, "No orders here.");
     private ArrayList<Order> shown = new ArrayList<>();   // shown.get(row) is the order in that table row
 
     private JLabel completedLabel = new JLabel();
@@ -41,9 +39,9 @@ public class StaffPanel extends JPanel {
         this.shop = shop;
         this.store = store;
         setLayout(new BorderLayout(16, 16));
-        setBorder(BorderFactory.createEmptyBorder(8, 20, 20, 20));
+        setBorder(BorderFactory.createEmptyBorder(6, 24, 24, 24));
 
-        add(message, BorderLayout.NORTH);
+        add(Style.pageHeader("Orders", message), BorderLayout.NORTH);
         add(buildQueuePanel(), BorderLayout.CENTER);
         add(buildSummaryPanel(), BorderLayout.EAST);
 
@@ -56,17 +54,18 @@ public class StaffPanel extends JPanel {
     private JPanel buildQueuePanel() {
         JPanel queue = new JPanel(new BorderLayout(0, 8));
 
-        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JPanel top = Style.row();
         JButton findButton = new RoundButton("Find");
         top.add(Style.hint("Show"));
         top.add(filterBox);
-        top.add(Style.hint("     Find order #"));
+        top.add(Style.hint("    Find order #"));
         top.add(findField);
         top.add(findButton);
         queue.add(top, BorderLayout.NORTH);
-        queue.add(Style.table(table), BorderLayout.CENTER);
+        queue.add(table.inScrollPane(), BorderLayout.CENTER);
+        table.setColumnWidths(80, 100, 480, 90);
 
-        JPanel buttons = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JPanel buttons = Style.row();
         JButton preparingButton = new RoundButton("Mark Preparing");
         JButton readyButton = new RoundButton("Mark Ready");
         JButton receiptButton = new RoundButton("View receipt");
@@ -98,7 +97,7 @@ public class StaffPanel extends JPanel {
         grid.add(completedLabel);
         grid.add(Style.hint("Sales total"));
         grid.add(salesLabel);
-        grid.add(Style.hint("Counted fresh from READY orders."));
+        grid.add(Style.hint("Counts orders that are Ready."));
         JButton refreshButton = new RoundButton("Refresh summary");
         grid.add(refreshButton);
         panel.add(grid, BorderLayout.CENTER);
@@ -107,6 +106,11 @@ public class StaffPanel extends JPanel {
 
         refreshButton.addActionListener(e -> refresh());
         return holder;
+    }
+
+    /** Removes an old message. Called when the user opens another page. */
+    public void clearMessage() {
+        message.clear();
     }
 
     // ---------------- Refresh ----------------
@@ -123,7 +127,7 @@ public class StaffPanel extends JPanel {
         tableModel.setRowCount(0);
         for (Order order : shown) {
             tableModel.addRow(new Object[] {
-                "#" + order.getNumber(), order.getStatus(), drinksText(order), Money.format(order.getTotal(shop.getMenu()))
+                "#" + order.getNumber(), Style.words(order.getStatus()), drinksText(order), Money.format(order.getTotal(shop.getMenu()))
             });
         }
         selectOrder(selectedNumber);
@@ -175,7 +179,7 @@ public class StaffPanel extends JPanel {
             Order order = getSelectedOrder();
             shop.changeOrderStatus(order.getNumber(), target);
             store.save(shop);
-            message.showSuccess("Order #" + order.getNumber() + " is now " + target + ".");
+            message.showSuccess("Order #" + order.getNumber() + " is now " + Style.words(target) + ".");
             refresh();
         } catch (RuntimeException e) {
             message.showError(e.getMessage());
@@ -194,7 +198,7 @@ public class StaffPanel extends JPanel {
             filterBox.setSelectedIndex(0);           // show All, so the found order is in the table
             refresh();
             selectOrder(order.getNumber());
-            message.showSuccess("Found order #" + order.getNumber() + " (" + order.getStatus() + ").");
+            message.showSuccess("Found order #" + order.getNumber() + " (" + Style.words(order.getStatus()) + ").");
         } catch (RuntimeException e) {
             message.showError(e.getMessage());
         }
@@ -207,8 +211,7 @@ public class StaffPanel extends JPanel {
             area.setEditable(false);
             area.setFont(new Font("Menlo", Font.PLAIN, 13));   // the Mac's fixed-width font, so prices line up
             area.setBorder(BorderFactory.createEmptyBorder(8, 8, 8, 8));
-            JOptionPane.showMessageDialog(this, area, "Receipt – Order #" + order.getNumber(),
-                    JOptionPane.PLAIN_MESSAGE);
+            Style.ask(this, area, "Receipt – Order #" + order.getNumber(), "Close");
         } catch (RuntimeException e) {
             message.showError(e.getMessage());
         }

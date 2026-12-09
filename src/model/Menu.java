@@ -179,6 +179,28 @@ public class Menu {
     }
 
     /**
+     * The drinks whose name contains this text (ignores upper/lower case) and that have this category.
+     * An empty text means every name, and null means every category.
+     */
+    public ArrayList<MenuItem> searchItems(String text, Category category) {
+        String wanted = text.trim().toLowerCase();
+        ArrayList<MenuItem> result = new ArrayList<>();
+        for (MenuItem item : items) {
+            boolean nameFits = item.getName().toLowerCase().contains(wanted);
+            boolean categoryFits = category == null || item.getCategory() == category;
+            if (nameFits && categoryFits) {
+                result.add(item);
+            }
+        }
+        return result;
+    }
+
+    /** Takes a drink off the menu. Called only by CoffeeShop.removeItem, after the M10 check. */
+    public void removeItem(String name) {
+        items.remove(findItem(name));
+    }
+
+    /**
      * The sample menu from the plan, section 6. Used when there is no save file (D4).
      * The add-ons are added first, so the drinks can name the add-ons they allow.
      */

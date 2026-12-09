@@ -41,6 +41,27 @@ public class CoffeeShop {
         startNewDraft();
     }
 
+    /**
+     * M10: a drink cannot be removed while the draft uses it, because a draft line
+     * still asks the menu for its price (P4). Submitted orders do not matter here:
+     * they keep their own copy of the name and the agreed price (P5).
+     */
+    public void checkCanRemove(String itemName) {
+        MenuItem item = menu.findItem(itemName);   // throws if there is no such drink
+        for (OrderLine line : draft.getLines()) {
+            if (line.getItemName().equalsIgnoreCase(item.getName())) {
+                throw new IllegalStateException("Cannot remove " + item.getName()
+                        + ": it is in the current order. Remove it from the order first.");
+            }
+        }
+    }
+
+    /** F22: removes a drink from the menu, if M10 allows it. */
+    public void removeItem(String itemName) {
+        checkCanRemove(itemName);
+        menu.removeItem(itemName);
+    }
+
     /** O5: searches submitted orders only, so the draft cannot be found. */
     public Order findOrder(int number) {
         for (Order order : orders) {

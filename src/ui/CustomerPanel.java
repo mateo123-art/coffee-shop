@@ -14,7 +14,6 @@ import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
-import javax.swing.JTable;
 import javax.swing.JTextField;
 import javax.swing.table.DefaultTableModel;
 import model.*;
@@ -31,7 +30,10 @@ public class CustomerPanel extends JPanel {
     private MessageBar message = new MessageBar();
 
     // Left side: "Add a drink"
-    private JComboBox<String> drinkBox = new JComboBox<>();
+    private JTextField searchField = new RoundTextField(0);
+    private JComboBox<String> typeBox = Style.typeBox();
+    private JComboBox<String> drinkBox = new RoundComboBox<>();
+    private ArrayList<MenuItem> shownDrinks = new ArrayList<>();   // shownDrinks.get(i) is choice i of drinkBox
     private JPanel sizePanel = new JPanel();
     private ArrayList<JRadioButton> sizeButtons = new ArrayList<>();
     private ArrayList<Size> sizeChoices = new ArrayList<>();       // sizeChoices.get(i) is the size of sizeButtons.get(i)
@@ -45,9 +47,12 @@ public class CustomerPanel extends JPanel {
     private JLabel orderTitle = new JLabel("Your order");
     private DefaultTableModel tableModel = new DefaultTableModel(
             new String[] {"Qty", "Drink", "Size", "Add-ons", "Unit", "Line"}, 0);
-    private JTable table = new JTable(tableModel);
+    private SoftTable table = new SoftTable(tableModel, "No drinks yet. Pick one on the left.");
     private JTextField newQuantityField = new RoundTextField(4);
     private JLabel totalLabel = new JLabel();
+
+    /** The name of the picked drink, so it stays picked when staff remove another drink. */
+    private String pickedName = null;
 
     /** True while refresh() refills the drink list, so the list's own events are ignored. */
     private boolean updating = false;
@@ -56,9 +61,9 @@ public class CustomerPanel extends JPanel {
         this.shop = shop;
         this.store = store;
         setLayout(new BorderLayout(16, 16));
-        setBorder(BorderFactory.createEmptyBorder(8, 20, 20, 20));
+        setBorder(BorderFactory.createEmptyBorder(6, 24, 24, 24));
 
-        add(message, BorderLayout.NORTH);
+        add(Style.pageHeader("New order", message), BorderLayout.NORTH);
         add(buildAddDrinkPanel(), BorderLayout.WEST);
         add(buildOrderPanel(), BorderLayout.CENTER);
 
@@ -74,6 +79,13 @@ public class CustomerPanel extends JPanel {
         sizePanel.setLayout(new BoxLayout(sizePanel, BoxLayout.Y_AXIS));
         addOnPanel.setLayout(new BoxLayout(addOnPanel, BoxLayout.Y_AXIS));
 
+        drinkBox.setPreferredSize(new java.awt.Dimension(236, 30));   // fixed, so long names do not make the card jump
+        typeBox.setPreferredSize(new java.awt.Dimension(236, 30));
+        searchField.setPreferredSize(new java.awt.Dimension(236, 30));
+        column.add(leftRow(Style.hint("Search")));
+        column.add(leftRow(searchField));
+        column.add(leftRow(Style.hint("Type")));
+        column.add(leftRow(typeBox));
         column.add(leftRow(Style.hint("Drink")));
         column.add(leftRow(drinkBox));
         column.add(gap());
@@ -103,18 +115,20 @@ public class CustomerPanel extends JPanel {
                 updatePreview();
             }
         });
-        quantityField.addActionListener(e -> updatePreview());   // Enter in the box
+        quantityField.addActionListener(e -> addDrink());          // Enter in the box
+        newQuantityField.addActionListener(e -> changeQuantity());
+        Style.onTyping(quantityField, () -> updatePreview());
+        Style.onTyping(searchField, () -> showDrinks());
+        typeBox.addActionListener(e -> showDrinks());
         return card;
     }
 
     private JPanel buildOrderPanel() {
         JPanel card = Style.card(orderTitle);
-        card.add(Style.table(table), BorderLayout.CENTER);
-        table.getColumnModel().getColumn(0).setPreferredWidth(40);    // Qty
-        table.getColumnModel().getColumn(1).setPreferredWidth(240);   // Drink, room for "(size now unavailable)"
-        table.getColumnModel().getColumn(3).setPreferredWidth(180);   // Add-ons
+        card.add(table.inScrollPane(), BorderLayout.CENTER);
+        table.setColumnWidths(45, 300, 75, 220, 70, 70);
 
-        JPanel editRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 0));
+        JPanel editRow = Style.row();
         JButton changeButton = new RoundButton("Change quantity");
         JButton removeButton = new RoundButton("Remove");
         editRow.add(Style.hint("Selected line:"));
@@ -156,28 +170,43 @@ public class CustomerPanel extends JPanel {
         return gap;
     }
 
+    /** Removes an old message. Called when the user opens another page. */
+    public void clearMessage() {
+        message.clear();
+    }
+
     // ---------------- Refresh (shows the current data) ----------------
 
     /** Called after every change, and when this tab is opened (staff may have changed the menu). */
     public void refresh() {
-        // Drink list. Unavailable drinks stay in the list with "(unavailable)", so A1 can explain.
+        refreshDraft();
+        showDrinks();
+    }
+
+    /** Fills the drink list with the drinks that fit the search and the type. */
+    private void showDrinks() {
+        // Unavailable drinks stay in the list with "(unavailable)", so A1 can explain.
         updating = true;
-        int oldIndex = drinkBox.getSelectedIndex();
+        shownDrinks = shop.getMenu().searchItems(searchField.getText(), Style.pickedType(typeBox));
         drinkBox.removeAllItems();
-        for (MenuItem item : shop.getMenu().getItems()) {
+        int pickedIndex = 0;
+        for (int i = 0; i < shownDrinks.size(); i++) {
+            MenuItem item = shownDrinks.get(i);
             String text = item.getName();
             if (!item.isAvailable()) {
                 text = text + " (unavailable)";
             }
             drinkBox.addItem(text);
+            if (item.getName().equals(pickedName)) {
+                pickedIndex = i;   // keep the same drink picked
+            }
         }
-        if (oldIndex >= 0 && oldIndex < drinkBox.getItemCount()) {
-            drinkBox.setSelectedIndex(oldIndex);
+        if (!shownDrinks.isEmpty()) {
+            drinkBox.setSelectedIndex(pickedIndex);
         }
         updating = false;
 
         rebuildChoices();
-        refreshDraft();
         updatePreview();
     }
 
@@ -197,6 +226,7 @@ public class CustomerPanel extends JPanel {
 
         MenuItem item = getSelectedItem();
         if (item != null) {
+            pickedName = item.getName();
             ButtonGroup group = new ButtonGroup();   // only one button in a group can be picked
             for (Size size : item.getSizes()) {
                 JRadioButton button = new JRadioButton(size.getLabel() + "  " + Money.format(item.getPrice(size)));
@@ -340,7 +370,7 @@ public class CustomerPanel extends JPanel {
             int number = shop.getDraft().getNumber();
             shop.submitDraft();
             store.save(shop);
-            message.showSuccess("Order #" + number + " submitted. Status: SUBMITTED.");
+            message.showSuccess("Order #" + number + " submitted.");
             refresh();
         } catch (RuntimeException e) {
             message.showError(e.getMessage());
@@ -366,13 +396,13 @@ public class CustomerPanel extends JPanel {
         return row;
     }
 
-    /** The drink picked in the list, or null. The list has the same order as menu.getItems(). */
+    /** The drink picked in the list, or null. */
     private MenuItem getSelectedItem() {
         int index = drinkBox.getSelectedIndex();
         if (index == -1) {
             return null;
         }
-        return shop.getMenu().getItems().get(index);
+        return shownDrinks.get(index);
     }
 
     /** The size whose radio button is picked, or null. */

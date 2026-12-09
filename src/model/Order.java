@@ -120,6 +120,10 @@ public class Order {
         text += dashes;
         for (OrderLine line : lines) {
             String left = line.getQuantity() + " x " + line.getItemName() + " (" + line.getSize().getLabel() + ")";
+            if (left.length() > 24) {   // a long name gets its own line, so the prices stay in one column
+                text += left + "\n";
+                left = "";
+            }
             text += String.format("%-24s%10s%n", left, Money.format(line.getLinePrice(menu)));
             for (String addOn : line.getAddOnNames()) {
                 text += "    + " + addOn + "\n";

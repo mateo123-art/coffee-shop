@@ -24,6 +24,7 @@ public class ModelTest {
         testStatus();
         testSales();
         testAllowedAddOns();
+        testRemoveDrink();
         testSaveLoad();
 
         System.out.println();
@@ -67,6 +68,10 @@ public class ModelTest {
         menu.addItem("Chai", Category.TEA, 350, 0, 450, names("Oat Milk,Vanilla Syrup"));
         check("F1 Chai has Small and Large only", menu.findItem("Chai").getSizes().size() == 2
                 && !menu.findItem("Chai").hasSize(Size.MEDIUM));
+
+        check("search \" TEA\" finds Green Tea", menu.searchItems(" TEA", null).size() == 1);
+        check("search by category: 2 teas", menu.searchItems("", Category.TEA).size() == 2);
+        check("search finds nothing", menu.searchItems("latte", Category.TEA).isEmpty());
 
         menu.findItem("Mocha").setAvailable(false);
         check("F2 Mocha set to No", !menu.findItem("Mocha").isAvailable());
@@ -160,6 +165,19 @@ public class ModelTest {
             checkMessage("M8 subtract $5.00", "Cannot subtract $5.00: Small would be $0.00 or less.", e);
         }
         check("M8 nothing changed", mocha.getPrice(Size.SMALL) == 450 && mocha.getPrice(Size.LARGE) == 550);
+
+        mocha.setSizeOn(Size.LARGE, false);
+        mocha.addToAllSizes(25);
+        check("M8 add $0.25: sizes that are off stay the same", mocha.getPrice(Size.SMALL) == 475
+                && mocha.getPrice(Size.MEDIUM) == 525 && mocha.getPrice(Size.LARGE) == 550);
+        mocha.subtractFromAllSizes(25);
+        check("M8 subtract $0.25", mocha.getPrice(Size.SMALL) == 450 && mocha.getPrice(Size.MEDIUM) == 500);
+        try {
+            mocha.addToAllSizes(0);
+            fail("M8 add $0.00: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("M8 add $0.00", "Amount must be more than $0.00.", e);
+        }
     }
 
     // ---------- Combinations (C1, C2, C3) ----------
@@ -243,6 +261,45 @@ public class ModelTest {
         } catch (IllegalArgumentException e) {
             checkMessage("C4 submit with stopped add-on",
                     "Cannot submit: Latte can no longer have Caramel. Remove it first.", e);
+        }
+    }
+
+    // ---------- Remove a drink (F22, M10) ----------
+
+    static void testRemoveDrink() {
+        System.out.println("--- Remove drink ---");
+        Menu menu = Menu.createSample();
+        CoffeeShop shop = new CoffeeShop(menu);
+        shop.getDraft().addLine(menu, "Latte", Size.MEDIUM, names("Oat Milk"), 2);
+
+        try {
+            shop.removeItem("latte");
+            fail("M10 remove a drink in the draft: no error");
+        } catch (IllegalStateException e) {
+            checkMessage("M10 remove a drink in the draft",
+                    "Cannot remove Latte: it is in the current order. Remove it from the order first.", e);
+        }
+        check("M10 Latte is still on the menu", menu.getItems().size() == 4);
+
+        shop.submitDraft();        // #1001, its price is locked now
+        shop.removeItem("Latte");
+        check("F22 Latte is removed", menu.getItems().size() == 3);
+        shop.changeOrderStatus(1001, OrderStatus.READY);
+        check("F22 #1001 keeps its total and counts in sales",
+                shop.findOrder(1001).getTotal(menu) == 1020 && shop.getSalesTotal() == 1020);
+        check("F22 the receipt still works", shop.findOrder(1001).buildReceipt(menu).contains("2 x Latte (Medium)"));
+
+        String folder = "out/test-remove";
+        new DataStore(folder).save(shop);
+        CoffeeShop loaded = new DataStore(folder).load();
+        check("F22 still removed after reopening, order kept",
+                loaded.getMenu().getItems().size() == 3 && loaded.getSalesTotal() == 1020);
+
+        try {
+            shop.removeItem("Latte");
+            fail("F22 remove twice: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("F22 remove twice", "No menu item called Latte.", e);
         }
     }
 
@@ -463,6 +520,12 @@ public class ModelTest {
 
         loaded.submitDraft();
         check("O2 next draft after reopen is #1004", loaded.getDraft().getNumber() == 1004);
+
+        DataStore settings = new DataStore(folder);
+        new File(folder, "settings.txt").delete();
+        check("dark mode: no file -> light", !settings.loadDarkMode());
+        settings.saveDarkMode(true);
+        check("dark mode is remembered", settings.loadDarkMode());
 
         // An older menu.txt (before allowed add-ons) still loads: all add-ons, but no Extra Shot on tea.
         try {

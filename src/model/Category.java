@@ -7,5 +7,9 @@ package model;
 public enum Category {
     COFFEE,
     ESPRESSO,
-    TEA
+    TEA,
+    COLD_COFFEE,
+    BLENDED,
+    REFRESHER,
+    OTHER
 }
