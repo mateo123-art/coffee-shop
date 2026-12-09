@@ -22,6 +22,8 @@ import model.*;
  * Customer tab: pick a drink, size, add-ons and quantity, then build and submit the draft order.
  * Only the sizes and add-ons the picked drink can have are shown (C1, C4).
  * Every button does: try { change the shop; save; refresh } catch { show the rule's message }.
+ * F20: select a line and click Edit. The left side shows that line's choices, and the main
+ * button becomes "Save changes". Order.changeLine checks the rules, the same as adding.
  */
 public class CustomerPanel extends JPanel {
     private CoffeeShop shop;
@@ -42,6 +44,9 @@ public class CustomerPanel extends JPanel {
     private ArrayList<String> addOnChoices = new ArrayList<>();    // addOnChoices.get(i) is the name of addOnBoxes.get(i)
     private JTextField quantityField = new RoundTextField("1", 4);
     private JLabel preview = Style.hint(" ");
+    private JLabel leftTitle = new JLabel("Add a drink");
+    private RoundButton addButton = new RoundButton("Add to order");
+    private RoundButton cancelButton = new RoundButton("Cancel");
 
     // Right side: "Your order"
     private JLabel orderTitle = new JLabel("Your order");
@@ -53,6 +58,9 @@ public class CustomerPanel extends JPanel {
 
     /** The name of the picked drink, so it stays picked when staff remove another drink. */
     private String pickedName = null;
+
+    /** F20: the row of the draft line being edited, or -1 when the left side adds a new drink. */
+    private int editingRow = -1;
 
     /** True while refresh() refills the drink list, so the list's own events are ignored. */
     private boolean updating = false;
@@ -100,22 +108,30 @@ public class CustomerPanel extends JPanel {
         column.add(leftRow(preview));
         column.add(gap());
 
-        RoundButton addButton = new RoundButton("Add to order");
         addButton.setPrimary(true);
-        column.add(leftRow(addButton));
+        JPanel buttonRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        buttonRow.add(addButton);
+        buttonRow.add(cancelButton);
+        cancelButton.setVisible(false);   // only shown while editing a line (F20)
+        buttonRow.setAlignmentX(LEFT_ALIGNMENT);
+        column.add(buttonRow);
 
-        JPanel card = Style.card("Add a drink");
+        JPanel card = Style.card(leftTitle);
         Style.addToTop(card, column);
 
-        // "e -> addDrink()" means: when the button is clicked, run addDrink().
-        addButton.addActionListener(e -> addDrink());
+        // "e -> addOrSave()" means: when the button is clicked, run addOrSave().
+        addButton.addActionListener(e -> addOrSave());
+        cancelButton.addActionListener(e -> {
+            stopEditing();
+            message.clear();
+        });
         drinkBox.addActionListener(e -> {
             if (!updating) {
                 rebuildChoices();   // a new drink: show its own sizes and add-ons right away
                 updatePreview();
             }
         });
-        quantityField.addActionListener(e -> addDrink());          // Enter in the box
+        quantityField.addActionListener(e -> addOrSave());         // Enter in the box
         newQuantityField.addActionListener(e -> changeQuantity());
         Style.onTyping(quantityField, () -> updatePreview());
         Style.onTyping(searchField, () -> showDrinks());
@@ -130,10 +146,12 @@ public class CustomerPanel extends JPanel {
 
         JPanel editRow = Style.row();
         JButton changeButton = new RoundButton("Change quantity");
+        JButton editButton = new RoundButton("Edit");
         JButton removeButton = new RoundButton("Remove");
         editRow.add(Style.hint("Selected line:"));
         editRow.add(newQuantityField);
         editRow.add(changeButton);
+        editRow.add(editButton);
         editRow.add(removeButton);
 
         JPanel submitRow = new JPanel(new FlowLayout(FlowLayout.RIGHT, 10, 0));
@@ -149,6 +167,7 @@ public class CustomerPanel extends JPanel {
         card.add(bottom, BorderLayout.SOUTH);
 
         changeButton.addActionListener(e -> changeQuantity());
+        editButton.addActionListener(e -> startEditing());
         removeButton.addActionListener(e -> removeLine());
         submitButton.addActionListener(e -> submitOrder());
         return card;
@@ -318,6 +337,88 @@ public class CustomerPanel extends JPanel {
 
     // ---------------- Buttons ----------------
 
+    /** The main button on the left: "Add to order", or "Save changes" while editing a line (F20). */
+    private void addOrSave() {
+        if (editingRow == -1) {
+            addDrink();
+        } else {
+            saveChanges();
+        }
+    }
+
+    /**
+     * F20: fills the left side with the selected line's drink, size, add-ons and quantity.
+     * The drink cannot change while editing, so the search, type and drink lists are turned off.
+     */
+    private void startEditing() {
+        try {
+            int row = getSelectedRow();
+            OrderLine line = shop.getDraft().getLines().get(row);
+            editingRow = row;
+
+            // Show all drinks, so the line's drink is surely in the list, then pick it.
+            searchField.setText("");
+            typeBox.setSelectedIndex(0);
+            pickedName = line.getItemName();
+            showDrinks();
+
+            // Tick the line's size and add-ons. Only the ones the drink allows are on the screen.
+            for (int i = 0; i < sizeButtons.size(); i++) {
+                sizeButtons.get(i).setSelected(sizeChoices.get(i) == line.getSize());
+            }
+            for (int i = 0; i < addOnBoxes.size(); i++) {
+                addOnBoxes.get(i).setSelected(line.getAddOnNames().contains(addOnChoices.get(i)));
+            }
+            quantityField.setText("" + line.getQuantity());
+            updatePreview();
+
+            searchField.setEnabled(false);
+            typeBox.setEnabled(false);
+            drinkBox.setEnabled(false);
+            leftTitle.setText("Edit line " + (row + 1) + ": " + line.getItemName());
+            addButton.setText("Save changes");
+            cancelButton.setVisible(true);
+            message.clear();
+        } catch (RuntimeException e) {
+            message.showError(e.getMessage());
+        }
+    }
+
+    /** F20: saves the new choices. If a rule says no, the line stays as it was and editing goes on. */
+    private void saveChanges() {
+        try {
+            int qty = readQuantity(quantityField.getText());
+            shop.getDraft().changeLine(shop.getMenu(), editingRow, getSelectedSize(), getCheckedAddOns(), qty);
+            store.save(shop);
+            int row = editingRow;
+            stopEditing();
+            message.showSuccess("Line " + (row + 1) + " changed.");
+            table.setRowSelectionInterval(row, row);
+        } catch (RuntimeException e) {
+            message.showError(e.getMessage());
+        }
+    }
+
+    /** Back to "Add a drink": everything on the left works again and is cleared. */
+    private void stopEditing() {
+        editingRow = -1;
+        searchField.setEnabled(true);
+        typeBox.setEnabled(true);
+        drinkBox.setEnabled(true);
+        leftTitle.setText("Add a drink");
+        addButton.setText("Add to order");
+        cancelButton.setVisible(false);
+        for (JCheckBox box : addOnBoxes) {
+            box.setSelected(false);
+        }
+        quantityField.setText("1");
+        int selected = table.getSelectedRow();   // refresh() empties the table, so remember the selected row
+        refresh();
+        if (selected != -1 && selected < table.getRowCount()) {
+            table.setRowSelectionInterval(selected, selected);
+        }
+    }
+
     private void addDrink() {
         try {
             MenuItem item = getSelectedItem();
@@ -339,6 +440,9 @@ public class CustomerPanel extends JPanel {
     }
 
     private void changeQuantity() {
+        if (editingRow != -1) {
+            stopEditing();   // the line may change, so editing starts again from the new values
+        }
         try {
             int row = getSelectedRow();
             int qty = readQuantity(newQuantityField.getText());
@@ -354,6 +458,9 @@ public class CustomerPanel extends JPanel {
     }
 
     private void removeLine() {
+        if (editingRow != -1) {
+            stopEditing();   // the row numbers change after a remove
+        }
         try {
             int row = getSelectedRow();
             shop.getDraft().removeLine(row);
@@ -366,6 +473,9 @@ public class CustomerPanel extends JPanel {
     }
 
     private void submitOrder() {
+        if (editingRow != -1) {
+            stopEditing();   // the draft becomes a submitted order, which cannot be edited (O4)
+        }
         try {
             int number = shop.getDraft().getNumber();
             shop.submitDraft();

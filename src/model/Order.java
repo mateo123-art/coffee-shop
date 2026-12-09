@@ -36,6 +36,23 @@ public class Order {
         lines.add(new OrderLine(item.getName(), item.getCategory(), size, addOnNames, qty));
     }
 
+    /**
+     * F20: changes the size, add-ons and quantity of a line that is already in the draft.
+     * The drink stays the same. It uses the same rules and messages as addLine (O4, A1, C1-C4, Q1).
+     * The old line is replaced only after every check passed, so a failed change changes nothing.
+     */
+    public void changeLine(Menu menu, int index, Size size, ArrayList<String> addOnNames, int qty) {
+        requireDraft();
+        OrderLine oldLine = lines.get(index);
+        MenuItem item = menu.findItem(oldLine.getItemName());
+        if (!item.isAvailable()) {
+            throw new IllegalArgumentException("Sorry, " + item.getName() + " is not available right now.");
+        }
+        menu.checkCombination(item, size, addOnNames);
+        OrderLine newLine = new OrderLine(item.getName(), item.getCategory(), size, addOnNames, qty);   // checks Q1
+        lines.set(index, newLine);
+    }
+
     /** O4, Q1 */
     public void changeQuantity(int index, int qty) {
         requireDraft();

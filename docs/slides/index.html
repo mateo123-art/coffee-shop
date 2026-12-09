@@ -67,8 +67,10 @@
       <li class="fragment fade-up">188 drinks, 3 sizes, add-ons</li>
       <li class="fragment fade-up">Search + filter by type</li>
       <li class="fragment fade-up">Each drink has its own add-ons</li>
+      <li class="fragment fade-up">Edit a drink in the order</li>
       <li class="fragment fade-up">Price is locked on submit</li>
       <li class="fragment fade-up">Staff: find, filter, receipt, sales</li>
+      <li class="fragment fade-up">Drinks sold, most to least</li>
       <li class="fragment fade-up">Clear error messages</li>
       <li class="fragment fade-up">Saved after every change</li>
     </ul>
@@ -84,6 +86,7 @@
     This is the real Staff page with my sample orders. There are 10 orders: some are Submitted,
     some are Preparing, and some are Ready. The sales summary only counts Ready orders.
     The app has 188 drinks with sizes and add-ons, and it checks bad input with clear messages.
+    The customer can edit a drink that is already in the order. On the right, staff see how many of each drink were sold.
     Now I will switch to the app and show it live.
   </aside>
 </section>
@@ -194,13 +197,13 @@
     <div class="code-win">
       <div class="code-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span>
         <span class="tab">Order.java</span>
-        <span class="where"><a href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Order.java#L99-L113">lines 99–113 ↗</a></span></div>
-<pre class="vscode"><code class="language-java" data-line-numbers="2" data-ln-start-from="103" data-trim data-noescape>
+        <span class="where"><a href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Order.java#L116-L130">lines 116–130 ↗</a></span></div>
+<pre class="vscode"><code class="language-java" data-line-numbers="2" data-ln-start-from="120" data-trim data-noescape>
     if (status == OrderStatus.READY) {
         throw new IllegalStateException("Order is already ready.");
     }
 </code></pre>
-<pre class="vscode"><code class="language-java" data-line-numbers="1-2" data-ln-start-from="109" data-trim data-noescape>
+<pre class="vscode"><code class="language-java" data-line-numbers="1-2" data-ln-start-from="126" data-trim data-noescape>
     if (target.ordinal() &lt; status.ordinal()) {
         throw new IllegalStateException("Cannot go back.");
     }
@@ -240,7 +243,7 @@
     <div class="point fragment fade-up"><div class="num">02</div><div><h4>Money in cents</h4>
       <p>$4.50 is saved as 450, so the math is exact.</p></div></div>
     <div class="point fragment fade-up"><div class="num">03</div><div><h4>Testing</h4>
-      <p>106 tests check the rules and the messages. 0 fail.</p></div></div>
+      <p>129 tests check the rules and the messages. 0 fail.</p></div></div>
     <div class="point fragment fade-up"><div class="num">04</div><div><h4>Steering log</h4>
       <p>I wrote down every change and why. It helped me remember.</p></div></div>
   </div>
@@ -248,7 +251,7 @@
   <aside class="notes">
     First, I put the rules in the model classes. The screens stay simple, and the rules are in one place.
     Second, I save money in cents, so 4 dollars 50 is 450, and the math is always exact.
-    Third, testing: 106 tests check the rules and the exact messages, and none fail.
+    Third, testing: 129 tests check the rules and the exact messages, and none fail.
     Last, my steering log. I wrote down every change and why, and it helped me remember my decisions.
   </aside>
 </section>
@@ -306,7 +309,7 @@
     <div class="cls-row2"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Size.java">Size</a><div><span>Small, Medium, Large</span><code class="inline">getLabel()</code></div></div>
     <div class="cls-row2"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/OrderStatus.java">OrderStatus</a><div><span>the 4 steps of an order</span><code class="inline">used by moveTo()</code></div></div>
     <div class="cls-row2"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Category.java">Category</a><div><span>the type of drink</span><code class="inline">used by checkCombination()</code></div></div>
-    <div class="cls-row2"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/test/ModelTest.java">ModelTest</a><div><span>106 tests: PASS or FAIL</span><code class="inline">check(), checkMessage()</code></div></div>
+    <div class="cls-row2"><a class="pill" href="https://github.com/mateo123-art/coffee-shop/blob/main/src/test/ModelTest.java">ModelTest</a><div><span>129 tests: PASS or FAIL</span><code class="inline">check(), checkMessage()</code></div></div>
   </div>
 
   <aside class="notes">

@@ -20,7 +20,7 @@ In class we learned **if statements and exceptions**. My `Order.moveTo` method u
 
 ## What I learned
 
-- Put the rules in the model classes and keep the screen simple. Then I can test the rules easily. Now `./test.sh` shows 106 passed, 0 failed.
+- Put the rules in the model classes and keep the screen simple. Then I can test the rules easily. Now `./test.sh` shows 129 passed, 0 failed.
 - Save money as `int` cents, not `double`, so the math is always exact.
 - Read the AI code and ask "why". When I did not agree, I changed the plan, like with FlatLaf.
 - Write things down. My steering log helped me remember every change and why I made it.

@@ -44,8 +44,8 @@ Priority: **Must** = needed to meet the official requirements.
 | F17 | Save menu and orders to files; load them when the app starts | Must |
 | F18 | Swing window with tabs: Customer, Staff, Menu | Must |
 | F19 | Save and reopen the draft order | Should |
-| F20 | Change the size or add-ons of a line that is already in the draft | Should |
-| F21 | Sales summary per item (how many of each drink were sold) | Could |
+| F20 | Change the size or add-ons of a line that is already in the draft **✔ Done (Dec 9)** *(also the quantity: select a line, click Edit, then Save changes; `Order.changeLine`)* | Should |
+| F21 | Sales summary per item (how many of each drink were sold) **✔ Done (Dec 9)** *(READY orders only, most sold first; `CoffeeShop.getDrinksSold`)* | Could |
 | F22 | Remove an item from the menu (only if the draft does not use it) | Could |
 | F23 | Payment, user accounts, online ordering | Won't (optional in the requirements, no time) |
 | F24 | For each drink: add an amount to all its sizes at once, or subtract an amount from all its sizes at once *(changed after submission)* | Should |

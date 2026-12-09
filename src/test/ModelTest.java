@@ -26,6 +26,8 @@ public class ModelTest {
         testAllowedAddOns();
         testRemoveDrink();
         testSaveLoad();
+        testEditLine();
+        testDrinksSold();
 
         System.out.println();
         System.out.println(passed + " passed, " + failed + " failed");
@@ -548,6 +550,141 @@ public class ModelTest {
     // ---------- Helpers ----------
 
     /** names("Oat Milk,Vanilla Syrup") -> a list with those 2 names. names("") -> an empty list. */
+    // ---------- Edit a line in the draft (F20) ----------
+
+    static void testEditLine() {
+        System.out.println("--- Edit a line (F20) ---");
+        Menu menu = Menu.createSample();
+        CoffeeShop shop = new CoffeeShop(menu);
+        Order draft = shop.getDraft();
+        draft.addLine(menu, "Latte", Size.SMALL, names("Oat Milk"), 1);
+        draft.addLine(menu, "Espresso", Size.SMALL, names(""), 2);
+        draft.addLine(menu, "Green Tea", Size.MEDIUM, names(""), 1);
+
+        draft.changeLine(menu, 0, Size.LARGE, names("Vanilla Syrup"), 3);
+        OrderLine latte = draft.getLines().get(0);
+        check("F20 Latte is now Large", latte.getSize() == Size.LARGE);
+        check("F20 add-ons are now only Vanilla Syrup", latte.getAddOnText().equals("Vanilla Syrup"));
+        check("F20 quantity is now 3", latte.getQuantity() == 3);
+        check("F20 new price: Large $5.00 + $0.50 = $5.50 each", latte.getUnitPrice(menu) == 550);
+        check("F20 still 3 lines, other lines not changed", draft.getLines().size() == 3
+                && draft.getLines().get(1).getQuantity() == 2);
+
+        draft.changeLine(menu, 0, Size.LARGE, names(""), 3);
+        check("F20 all add-ons can be removed", draft.getLines().get(0).getAddOnNames().isEmpty());
+
+        // Same rules and messages as adding a drink. A failed change changes nothing.
+        try {
+            draft.changeLine(menu, 1, Size.MEDIUM, names(""), 2);
+            fail("C1 Medium Espresso: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("C1 Medium Espresso", "Espresso does not come in Medium.", e);
+        }
+        try {
+            draft.changeLine(menu, 2, Size.MEDIUM, names("Extra Shot"), 1);
+            fail("C2 tea + Extra Shot: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("C2 tea + Extra Shot", "Tea drinks cannot have Extra Shot.", e);
+        }
+        try {
+            draft.changeLine(menu, 0, Size.LARGE, names("Oat Milk,oat milk"), 3);
+            fail("C3 add-on twice: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("C3 add-on twice", "Each add-on can be added only once.", e);
+        }
+        menu.setAddOnAllowed("Latte", "Whipped Cream", false);
+        try {
+            draft.changeLine(menu, 0, Size.LARGE, names("Whipped Cream"), 3);
+            fail("C4 add-on not allowed: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("C4 add-on not allowed", "Latte cannot have Whipped Cream.", e);
+        }
+        try {
+            draft.changeLine(menu, 0, Size.SMALL, names(""), 0);
+            fail("Q1 quantity 0: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("Q1 quantity 0", "Quantity must be from 1 to 20.", e);
+        }
+        try {
+            draft.changeLine(menu, 0, Size.SMALL, names(""), 21);
+            fail("Q1 quantity 21: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("Q1 quantity 21", "Quantity must be from 1 to 20.", e);
+        }
+        OrderLine same = draft.getLines().get(0);
+        check("F20 failed changes left the line as it was", same.getSize() == Size.LARGE
+                && same.getQuantity() == 3 && same.getAddOnNames().isEmpty());
+
+        menu.findItem("Green Tea").setAvailable(false);
+        try {
+            draft.changeLine(menu, 2, Size.SMALL, names(""), 1);
+            fail("A1 unavailable drink: no error");
+        } catch (IllegalArgumentException e) {
+            checkMessage("A1 unavailable drink", "Sorry, Green Tea is not available right now.", e);
+        }
+        draft.removeLine(2);
+
+        // The changed price is the one that gets locked.
+        shop.submitDraft();
+        Order submitted = shop.findOrder(1001);
+        check("P5 locked price is the changed price ($5.00)", submitted.getLines().get(0).getLockedUnitPrice() == 500);
+
+        // O4: a submitted order cannot be changed.
+        try {
+            submitted.changeLine(menu, 0, Size.SMALL, names(""), 1);
+            fail("O4 change a submitted order: no error");
+        } catch (IllegalStateException e) {
+            checkMessage("O4 change a submitted order", "This order is submitted and cannot be changed.", e);
+        }
+    }
+
+    // ---------- Drinks sold (F21) ----------
+
+    static void testDrinksSold() {
+        System.out.println("--- Drinks sold (F21) ---");
+        Menu menu = Menu.createSample();
+        CoffeeShop shop = new CoffeeShop(menu);
+        check("F21 no orders: empty list", shop.getDrinksSold().isEmpty());
+
+        shop.getDraft().addLine(menu, "Latte", Size.MEDIUM, names(""), 2);
+        shop.getDraft().addLine(menu, "Espresso", Size.SMALL, names(""), 1);
+        shop.submitDraft();                                                        // 1001
+        shop.getDraft().addLine(menu, "Green Tea", Size.SMALL, names(""), 3);
+        shop.getDraft().addLine(menu, "Latte", Size.SMALL, names("Oat Milk"), 1);
+        shop.submitDraft();                                                        // 1002
+        shop.getDraft().addLine(menu, "Espresso", Size.SMALL, names(""), 5);
+        shop.submitDraft();                                                        // 1003
+        shop.getDraft().addLine(menu, "Mocha", Size.SMALL, names(""), 4);
+        shop.submitDraft();                                                        // 1004
+        shop.getDraft().addLine(menu, "Mocha", Size.SMALL, names(""), 9);         // still the draft
+        shop.changeOrderStatus(1001, OrderStatus.READY);
+        shop.changeOrderStatus(1002, OrderStatus.READY);
+        shop.changeOrderStatus(1003, OrderStatus.PREPARING);
+
+        ArrayList<DrinkCount> sold = shop.getDrinksSold();
+        check("F21 3 drinks (only READY orders)", sold.size() == 3);
+        check("F21 Latte 2 + 1 = 3 (sizes added together)", findCount(sold, "Latte") == 3);
+        check("F21 Espresso 1 (the PREPARING order is not counted)", findCount(sold, "Espresso") == 1);
+        check("F21 Mocha not counted (SUBMITTED and draft)", findCount(sold, "Mocha") == -1);
+        check("F21 sorted: Green Tea 3, Latte 3, Espresso 1", sold.get(0).getName().equals("Green Tea")
+                && sold.get(1).getName().equals("Latte") && sold.get(2).getName().equals("Espresso"));
+
+        shop.changeOrderStatus(1003, OrderStatus.READY);
+        sold = shop.getDrinksSold();
+        check("F21 Espresso 1 + 5 = 6 is now first", sold.get(0).getName().equals("Espresso")
+                && sold.get(0).getCount() == 6);
+    }
+
+    /** The count of this drink in the list, or -1 if it is not there. */
+    static int findCount(ArrayList<DrinkCount> sold, String name) {
+        for (DrinkCount drink : sold) {
+            if (drink.getName().equals(name)) {
+                return drink.getCount();
+            }
+        }
+        return -1;
+    }
+
     static ArrayList<String> names(String text) {
         ArrayList<String> list = new ArrayList<>();
         if (!text.isEmpty()) {

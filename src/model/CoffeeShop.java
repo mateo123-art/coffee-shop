@@ -110,6 +110,53 @@ public class CoffeeShop {
         return total;
     }
 
+    /**
+     * F21: how many of each drink were sold, from READY orders only (like R1).
+     * Sorted from most to least. Two drinks with the same count are sorted by name (A to Z).
+     */
+    public ArrayList<DrinkCount> getDrinksSold() {
+        ArrayList<DrinkCount> result = new ArrayList<>();
+        for (Order order : orders) {
+            if (order.getStatus() == OrderStatus.READY) {
+                for (OrderLine line : order.getLines()) {
+                    DrinkCount found = null;
+                    for (DrinkCount drink : result) {
+                        if (drink.getName().equals(line.getItemName())) {
+                            found = drink;
+                        }
+                    }
+                    if (found == null) {
+                        result.add(new DrinkCount(line.getItemName(), line.getQuantity()));
+                    } else {
+                        found.add(line.getQuantity());   // the same drink again, maybe another size
+                    }
+                }
+            }
+        }
+
+        // Selection sort: put the biggest of the rest at position i, one position at a time.
+        for (int i = 0; i < result.size(); i++) {
+            int best = i;
+            for (int j = i + 1; j < result.size(); j++) {
+                if (comesFirst(result.get(j), result.get(best))) {
+                    best = j;
+                }
+            }
+            DrinkCount temp = result.get(i);
+            result.set(i, result.get(best));
+            result.set(best, temp);
+        }
+        return result;
+    }
+
+    /** True if a should be before b: a bigger count first, then the name from A to Z. */
+    private boolean comesFirst(DrinkCount a, DrinkCount b) {
+        if (a.getCount() != b.getCount()) {
+            return a.getCount() > b.getCount();
+        }
+        return a.getName().compareToIgnoreCase(b.getName()) < 0;
+    }
+
     public Menu getMenu() {
         return menu;
     }

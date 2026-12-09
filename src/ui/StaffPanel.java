@@ -17,7 +17,8 @@ import javax.swing.table.DefaultTableModel;
 import model.*;
 
 /**
- * Staff tab: the order queue (filter, find, Mark Preparing, Mark Ready, receipt) and the sales summary.
+ * Staff tab: the order queue (filter, find, Mark Preparing, Mark Ready, receipt), the sales summary,
+ * and how many of each drink were sold (F21).
  * There are no edit buttons here, because submitted orders cannot be changed (O4).
  */
 public class StaffPanel extends JPanel {
@@ -34,6 +35,8 @@ public class StaffPanel extends JPanel {
 
     private JLabel completedLabel = new JLabel();
     private JLabel salesLabel = new JLabel();
+    private DefaultTableModel soldModel = new DefaultTableModel(new String[] {"Drink", "Sold"}, 0);
+    private SoftTable soldTable = new SoftTable(soldModel, "Nothing sold yet.");
 
     public StaffPanel(CoffeeShop shop, DataStore store) {
         this.shop = shop;
@@ -72,7 +75,7 @@ public class StaffPanel extends JPanel {
         buttons.add(preparingButton);
         buttons.add(readyButton);
         buttons.add(receiptButton);
-        buttons.add(Style.hint("  Click a row to select it. A Submitted order can go straight to Ready."));
+        buttons.add(Style.hint("  A Submitted order can go straight to Ready."));
         queue.add(buttons, BorderLayout.SOUTH);
 
         JPanel panel = Style.card("Order queue");
@@ -101,8 +104,15 @@ public class StaffPanel extends JPanel {
         JButton refreshButton = new RoundButton("Refresh summary");
         grid.add(refreshButton);
         panel.add(grid, BorderLayout.CENTER);
-        JPanel holder = new JPanel(new BorderLayout());   // keeps the card at its natural height
+        // F21: how many of each drink were sold. It fills the space under the summary.
+        JPanel soldCard = Style.card("Drinks sold (Ready orders)");
+        soldCard.add(soldTable.inScrollPane(), BorderLayout.CENTER);
+        soldTable.setColumnWidths(200, 50);
+
+        JPanel holder = new JPanel(new BorderLayout(0, 16));   // the summary keeps its natural height
         holder.add(panel, BorderLayout.NORTH);
+        holder.add(soldCard, BorderLayout.CENTER);
+        holder.setPreferredSize(new java.awt.Dimension(300, 0));
 
         refreshButton.addActionListener(e -> refresh());
         return holder;
@@ -135,6 +145,12 @@ public class StaffPanel extends JPanel {
         // R1, R2: asked fresh from the shop each time, never kept in a field here.
         completedLabel.setText("" + shop.countCompleted());
         salesLabel.setText(Money.format(shop.getSalesTotal()));
+
+        // F21: most sold first (the model sorts the list).
+        soldModel.setRowCount(0);
+        for (DrinkCount drink : shop.getDrinksSold()) {
+            soldModel.addRow(new Object[] {drink.getName(), drink.getCount()});
+        }
     }
 
     /** "All" -> null (every order), otherwise the status picked in the list. */

@@ -5,7 +5,7 @@ CSC110AB final project, written in Java with a Swing window.
 ## What the app does
 
 - A **customer** picks drinks from the menu (size, add-ons, quantity) and submits an order.
-- **Staff** see the order queue and move each order from **Submitted → Preparing → Ready**. They can find an order by number, filter by status, see a receipt and a sales summary.
+- **Staff** see the order queue and move each order from **Submitted → Preparing → Ready**. They can find an order by number, filter by status, see a receipt, a sales summary, and how many of each drink were sold.
 - On the **Menu** page, staff add and edit drinks and add-ons, remove drinks, change prices, and turn sizes or a drink on and off.
 - Everything is saved to text files in `data/`, so it is still there next time.
 
@@ -35,7 +35,7 @@ The script compiles the code into `out/` and opens the app.
 
 ## How to run the tests
 
-The tests check the rules in the model (no window needed). Each test prints PASS or FAIL, and the last line shows the totals, for example `106 passed, 0 failed`.
+The tests check the rules in the model (no window needed). Each test prints PASS or FAIL, and the last line shows the totals, for example `129 passed, 0 failed`.
 
 **Mac / Linux**
 
@@ -59,7 +59,7 @@ The app saves to these files after every change. To go back to the sample data, 
 
 ## Code
 
-- `src/model/` – the rules: `Category`, `Size`, `OrderStatus`, `Money`, `AddOn`, `MenuItem`, `Menu`, `OrderLine`, `Order`, `CoffeeShop`
+- `src/model/` – the rules: `Category`, `Size`, `OrderStatus`, `Money`, `AddOn`, `MenuItem`, `Menu`, `OrderLine`, `Order`, `CoffeeShop`, `DrinkCount`
 - `src/data/` – `DataStore` (save and load)
 - `src/ui/` – Swing: `CoffeeShopApp` (main), `CustomerPanel`, `StaffPanel`, `MenuPanel`, and the soft Mac look: `Style`, `RoundButton`, `RoundPanel`, `RoundTextField`, `RoundComboBox`, `TickIcon`, `SoftTable`, `MessageBar`
 - `src/test/` – `ModelTest`
@@ -70,9 +70,11 @@ The app saves to these files after every change. To go back to the sample data, 
 - Search drinks by name and filter by type
 - Each drink has its own sizes and its own allowed add-ons (no Extra Shot on tea)
 - Orders with many drink lines and quantities (1 to 20), editable until submitted
+- Edit a drink in the order: change its size, add-ons or quantity (select it, then **Edit**)
 - Checks that stop bad input, with a clear message (bad combinations, bad prices, unavailable drinks)
 - Prices are locked when an order is submitted
 - Order queue: find by order number, filter by status, receipt, sales summary
+- Drinks sold: how many of each drink, from Ready orders, most sold first
 - Light and dark mode (remembered)
 - Save and reopen all data from text files
 
