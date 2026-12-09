@@ -73,7 +73,8 @@ The app saves to these files after every change. To go back to the sample data, 
 - Edit a drink in the order: change its size, add-ons or quantity (select it, then **Edit**)
 - Checks that stop bad input, with a clear message (bad combinations, bad prices, unavailable drinks)
 - Prices are locked when an order is submitted
-- Order queue: find by order number, filter by status, receipt, sales summary
+- Order queue: find by order number, filter by status, receipt
+- Sales summary: completed orders and **Sales total (all Ready orders)**. Orders have no date, so it is not a daily total.
 - Drinks sold: how many of each drink, from Ready orders, most sold first
 - Light and dark mode (remembered)
 - Save and reopen all data from text files

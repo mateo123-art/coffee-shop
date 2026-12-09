@@ -98,9 +98,9 @@ public class StaffPanel extends JPanel {
         salesLabel.setFont(Style.BIG);
         grid.add(Style.hint("Completed orders"));
         grid.add(completedLabel);
-        grid.add(Style.hint("Sales total"));
+        grid.add(Style.hint("Sales total (all Ready orders)"));   // orders have no date, so not "today"
         grid.add(salesLabel);
-        grid.add(Style.hint("Counts orders that are Ready."));
+        grid.add(Style.hint("Orders have no date."));
         JButton refreshButton = new RoundButton("Refresh summary");
         grid.add(refreshButton);
         panel.add(grid, BorderLayout.CENTER);
