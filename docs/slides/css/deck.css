@@ -220,3 +220,14 @@ html.print-pdf .code-win { box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
 ul.bullets { margin: 0; padding-left: 1.1em; }
 ul.bullets li { font-size: 30px; line-height: 1.4; margin: 0 0 12px; color: var(--ink); }
 ul.bullets li::marker { color: var(--brown); }
+
+/* "Claude did -> I changed -> what happened" lists (How I built it) */
+ul.steps { margin: 0; padding: 0; list-style: none; }
+ul.steps li { font-size: 28px; line-height: 1.35; margin: 0 0 14px; color: var(--ink); }
+ul.steps li b { color: var(--brown); }
+
+/* class rows with key methods (appendix) */
+.cls-row2 { display: grid; grid-template-columns: 250px 1fr; align-items: center; gap: 18px; margin-bottom: 20px; }
+.cls-row2 .pill { text-align: center; }
+.cls-row2 span { display: block; font-size: 24px; color: var(--ink); line-height: 1.25; }
+.cls-row2 code.inline { font-size: 24px; display: inline-block; margin-top: 4px; }
