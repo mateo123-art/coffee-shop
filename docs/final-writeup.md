@@ -1,6 +1,6 @@
 # Final Write-up: Coffee Shop Order System
 
-*CSC110 final project · draft*
+*CSC110 final project · Mustafa Amini*
 
 ## My app
 
@@ -8,11 +8,13 @@ My app is a Coffee Shop Order System. It is a Java program with a Swing window. 
 
 ## How I built it
 
-I built the app with Claude, an AI coding assistant. I wrote every request in my steering log. Two moments were important for me.
+I built the app with Claude, an AI coding assistant. I wrote my requests and changes down as I worked. Three moments were important for me.
 
-**1. No library.** I wanted my app to feel soft, like the Mac Calculator. Claude suggested a library called FlatLaf. I said no: I wanted plain Java and I wanted to draw the shapes myself. So Claude made small classes like `RoundButton`. It extends `JButton` and paints a round "pill" shape with `Graphics2D`. The result: the app looks soft, and I can explain all the code, because there is no outside library.
+**1. Show only the right choices.** At first, the Customer page showed every add-on. If I picked a tea with Extra Shot, I got an error after I clicked Add. I asked Claude to show only the sizes and add-ons that each drink can have, and to keep the rule in the model too. Now the customer never sees a wrong choice, and the model still stops a bad order.
 
-**2. Dark mode.** Claude advised me to skip dark mode. I asked for it anyway, because I wanted it to look like Apple. Java's own drop-down lists and checkboxes stay white in dark mode, so Claude made `RoundComboBox` and `TickIcon`. The next day, the app crashed when I clicked a checkbox. The reason: `TickIcon` used a `Component` that macOS sends as `null` when the button has focus. This was Claude's mistake, because its test never had focus. Now `TickIcon` keeps its own button and does not trust that value. I learned that AI code can look fine and still break, so I must click and test it myself.
+**2. Order status.** Claude made one "Next status" button that moved an order one step at a time. I changed it so staff pick Preparing or Ready directly. Now staff can skip a step: a Submitted order can go straight to Ready.
+
+**3. Options for a new drink.** When I added a drink on the Menu page, there were no options. I asked to pick the sizes and add-ons for each drink, and to save them. Now each drink keeps its own options, even after I reopen the app.
 
 ## Connecting it to class
 
@@ -20,13 +22,14 @@ In class we learned **if statements and exceptions**. My `Order.moveTo` method u
 
 ## What I learned
 
-- Put the rules in the model classes and keep the screen simple. Then I can test the rules easily. Now `./test.sh` shows 129 passed, 0 failed.
-- Save money as `int` cents, not `double`, so the math is always exact.
-- Read the AI code and ask "why". When I did not agree, I changed the plan, like with FlatLaf.
+- Put the rules in the model classes and keep the screen simple. Then the rules are in one place, and I can test them easily.
+- Save money as `int` cents, not `double`, so the math is always exact. For example, $4.50 is saved as 450.
+- Testing: my 129 tests check the rules and the exact messages. Now `./test.sh` shows 129 passed, 0 failed.
 - Write things down. My steering log helped me remember every change and why I made it.
 
 ## What's next
 
+- Add a date to each order, so the sales summary can show today's sales.
 - Use real prices. The prices of my 188 drinks are only estimates.
 - Let staff remove an add-on (now they can only add or change one).
 - Update my class design document (`03-class-design.md`) so it matches the code.
