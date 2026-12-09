@@ -1,10 +1,15 @@
 # Compiled classes (javac -d out ...)
 /out/
+/out-test/
 *.class
 
-# Save files the app writes while testing.
+# Save files the app writes.
 # The leading "/" means "only the top-level data folder",
 # so src/data/ (DataStore.java) is still committed.
-/data/
+# menu.txt and orders.txt ARE committed: they are the sample data,
+# so the app opens with drinks and orders after a fresh download.
+/data/*
+!/data/menu.txt
+!/data/orders.txt
 
 .DS_Store

@@ -1,0 +1,32 @@
+# Concept Map: CSC110 concepts in my Coffee Shop app
+
+Each row is one CSC110 concept, and where I used it in my code (file + method + a GitHub link to the lines).
+
+Base link: https://github.com/mateo123-art/coffee-shop/blob/main/
+
+| CSC110 concept | Where in my code | What it does there | Link |
+|---|---|---|---|
+| **Variables and primitive types** (`int`, `boolean`) | `OrderLine` fields `quantity`, `lockedUnitPrice` | Money is an `int` number of cents, so the math is always exact ($4.50 = 450). | [OrderLine.java#L16-L17](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/OrderLine.java#L16-L17) |
+| **Strings and String methods** (`trim`, `startsWith`, `substring`, `charAt`) | `Money.parse` | Turns text like "$4.50" into 450 cents. | [Money.java#L26-L70](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Money.java#L26-L70) |
+| **`for` loop over a String** | `Money.isAllDigits` | Looks at each character and checks it is 0–9. | [Money.java#L73-L80](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Money.java#L73-L80) |
+| **`if` / `else if` / `else`** | `Order.moveTo` | Checks the status rules one by one (cannot go back, already ready, …). | [Order.java#L99-L113](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Order.java#L99-L113) |
+| **`while` loop** | `DataStore.load` | Reads `orders.txt` line by line until the end of the file. | [DataStore.java#L97-L119](https://github.com/mateo123-art/coffee-shop/blob/main/src/data/DataStore.java#L97-L119) |
+| **for-each loop + accumulator** | `CoffeeShop.getSalesTotal` | Adds up the total of every READY order. | [CoffeeShop.java#L103-L111](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/CoffeeShop.java#L103-L111) |
+| **Arrays** (`int[]`, `boolean[]`) | `MenuItem` fields `sizePrices`, `sizeOn`; `MenuItem.getPrice` | One price and one on/off per size. The index is `size.ordinal()` (0, 1, 2). | [MenuItem.java#L22-L23](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/MenuItem.java#L22-L23), [MenuItem.java#L77-L79](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/MenuItem.java#L77-L79) |
+| **ArrayList** | `Menu.searchItems` | Builds a new list of the drinks that match the search text and type. | [Menu.java#L185-L196](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Menu.java#L185-L196) |
+| **Methods: parameters and return values** | `Menu.calculateUnitPrice` | Gets a drink name, size and add-ons; returns the price in cents. | [Menu.java#L139](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Menu.java#L139) |
+| **boolean methods** | `MenuItem.allowsAddOn` | Returns true if this drink can have this add-on. | [MenuItem.java#L149-L156](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/MenuItem.java#L149-L156) |
+| **Static methods** | `Money.format`, `Money.parse`, `Menu.createSample` | Methods that belong to the class, not to one object. | [Money.java#L11](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Money.java#L11) |
+| **Classes and objects** | `Order`, `OrderLine`, `MenuItem`, `CoffeeShop` | Each order is one `Order` object with its own lines and status. | [Order.java](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Order.java) |
+| **Constructors (more than one)** | `Order(int number)` and `Order(int number, OrderStatus status)` | The first makes a new draft; the second is used when loading a saved order. | [Order.java#L15-L26](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Order.java#L15-L26) |
+| **Encapsulation** (`private` fields, getters, setters with checks) | `OrderLine.setQuantity` | Quantity can only be changed through a method that checks 1 to 20. | [OrderLine.java#L41-L46](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/OrderLine.java#L41-L46) |
+| **Enums** | `OrderStatus`, `Size`, `Category` | A fixed list of values. `Order.moveTo` compares `ordinal()` to stop "going back". | [OrderStatus.java](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/OrderStatus.java), [Order.java#L109](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Order.java#L109) |
+| **Exceptions: `throw`** | `Order.submit` | Stops an empty order: "Add at least one drink before you submit." | [Order.java#L66-L96](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Order.java#L66-L96) |
+| **Exceptions: `try` / `catch`** | `StaffPanel.markStatus` | Catches the error from the model and shows its message in the red message bar. | [StaffPanel.java#L177-L187](https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/StaffPanel.java#L177-L187) |
+| **File input** (`Scanner`, `split`) | `DataStore.load`, `DataStore.loadMenu` | Reads the save files and splits each line at `\|`. | [DataStore.java#L84-L126](https://github.com/mateo123-art/coffee-shop/blob/main/src/data/DataStore.java#L84-L126) |
+| **File output** (`PrintWriter`) | `DataStore.save`, `DataStore.openForWriting` | Writes `menu.txt` and `orders.txt` after every change. | [DataStore.java#L31-L79](https://github.com/mateo123-art/coffee-shop/blob/main/src/data/DataStore.java#L31-L79) |
+| **`String.format`** | `Order.buildReceipt` | Lines up the prices in one column on the receipt. | [Order.java#L116-L136](https://github.com/mateo123-art/coffee-shop/blob/main/src/model/Order.java#L116-L136) |
+| **Inheritance and overriding** (`extends`, `@Override`, `super`) | `RoundButton.paintComponent` | `RoundButton extends JButton` and paints a pill shape, then calls `super.paintComponent` for the text. | [RoundButton.java#L49-L68](https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/RoundButton.java#L49-L68) |
+| **Interfaces** (`implements`) | `TickIcon implements Icon` | Draws my own checkbox and radio button for light and dark mode. | [TickIcon.java#L16-L40](https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/TickIcon.java#L16-L40) |
+| **Events (GUI button clicks)** | `StaffPanel` constructor | `addActionListener(e -> markStatus(OrderStatus.READY))` runs code when staff click a button. | [StaffPanel.java#L84-L85](https://github.com/mateo123-art/coffee-shop/blob/main/src/ui/StaffPanel.java#L84-L85) |
+| **Testing** | `ModelTest.check`, `ModelTest.checkMessage` | 106 checks print PASS or FAIL; error tests compare the exact message. | [ModelTest.java#L562-L586](https://github.com/mateo123-art/coffee-shop/blob/main/src/test/ModelTest.java#L562-L586) |

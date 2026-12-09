@@ -1,37 +1,80 @@
 # Coffee Shop Order System
 
-CSC110AB final project, written in Java (Swing user interface later).
+CSC110AB final project, written in Java with a Swing window.
 
-The app lets a customer build a drink order and lets staff move orders
-through the steps **submitted → preparing → ready**.
+## What the app does
 
-## How to run
+- A **customer** picks drinks from the menu (size, add-ons, quantity) and submits an order.
+- **Staff** see the order queue and move each order from **Submitted → Preparing → Ready**. They can find an order by number, filter by status, see a receipt and a sales summary.
+- On the **Menu** page, staff add and edit drinks and add-ons, remove drinks, change prices, and turn sizes or a drink on and off.
+- Everything is saved to text files in `data/`, so it is still there next time.
 
-You need Java 17 or newer (`java -version`). In the `coffee-shop` folder:
+## Who it is for
+
+A small coffee shop: the customer at the counter (or a cashier helping them) and the staff who make the drinks.
+
+## How to run it
+
+You need **Java 17 or newer**. Check with `java -version`.
+
+Open a terminal in the `coffee-shop` folder.
+
+**Mac / Linux**
 
 ```
-./run.sh     # compiles and starts the app
-./test.sh    # compiles and runs the rule tests (prints PASS / FAIL)
+bash run.sh
 ```
 
-The app saves to the `data/` folder after every change. Delete that folder to start again with the sample menu.
+**Windows** (Command Prompt, or double-click the file)
+
+```
+run.bat
+```
+
+The script compiles the code into `out/` and opens the app.
+
+## How to run the tests
+
+The tests check the rules in the model (no window needed). Each test prints PASS or FAIL, and the last line shows the totals, for example `106 passed, 0 failed`.
+
+**Mac / Linux**
+
+```
+bash test.sh
+```
+
+**Windows**
+
+```
+test.bat
+```
+
+The tests use their own folders (`out-test/`, `out/test-data/`), so they never change the data in `data/`.
+
+## Sample data
+
+The repo includes `data/menu.txt` (188 drinks and 4 add-ons) and `data/orders.txt` (10 sample orders with different sizes, add-ons, quantities and statuses). The app opens with this data after a fresh download.
+
+The app saves to these files after every change. To go back to the sample data, run `git checkout data/`.
 
 ## Code
 
 - `src/model/` – the rules: `Category`, `Size`, `OrderStatus`, `Money`, `AddOn`, `MenuItem`, `Menu`, `OrderLine`, `Order`, `CoffeeShop`
 - `src/data/` – `DataStore` (save and load)
-- `src/ui/` – Swing: `CoffeeShopApp` (main), `CustomerPanel`, `StaffPanel`, `MenuPanel`, and the soft Mac look: `Style`, `RoundButton`, `RoundPanel`, `RoundTextField`, `MessageBar`
+- `src/ui/` – Swing: `CoffeeShopApp` (main), `CustomerPanel`, `StaffPanel`, `MenuPanel`, and the soft Mac look: `Style`, `RoundButton`, `RoundPanel`, `RoundTextField`, `RoundComboBox`, `TickIcon`, `SoftTable`, `MessageBar`
 - `src/test/` – `ModelTest`
 
 ## Features
 
-- Menu with items, prices, sizes, paid add-ons, and availability
-- Orders with many drink lines and quantities, editable until submitted
-- Checks that stop bad input (bad combinations, quantity 0 or less, unavailable items)
+- Menu with drinks, prices per size, paid add-ons, and availability
+- Search drinks by name and filter by type
+- Each drink has its own sizes and its own allowed add-ons (no Extra Shot on tea)
+- Orders with many drink lines and quantities (1 to 20), editable until submitted
+- Checks that stop bad input, with a clear message (bad combinations, bad prices, unavailable drinks)
 - Prices are locked when an order is submitted
-- Order queue: find by order number, filter by status
-- Receipt and sales summary
-- Save and reopen all data from files
+- Order queue: find by order number, filter by status, receipt, sales summary
+- Light and dark mode (remembered)
+- Save and reopen all data from text files
 
 ## Documents
 
@@ -42,3 +85,6 @@ The app saves to the `data/` folder after every change. Delete that folder to st
 - `docs/images/`: screenshots of the prototype
 - `docs/next-steps.md`: my step-by-step guide until the final due date
 - `docs/steering-log.md`: what I asked my AI assistant to build or change, and why
+- `docs/concept-map.md`: the CSC110 concepts I used and where they are in my code
+- `docs/final-writeup.md`: my final write-up
+- `docs/slides/index.html` and `docs/slides.pdf`: my presentation slides

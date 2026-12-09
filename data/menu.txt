@@ -1,0 +1,192 @@
+ITEM|Latte|COFFEE|true|400|450|500|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Mocha|COFFEE|false|450|500|550|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Espresso|ESPRESSO|true|300|400|0|SMALL|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Green Tea|TEA|true|325|375|425|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Black Tea|TEA|true|50|0|0|SMALL|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Caffè Latte|COFFEE|true|445|495|545|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Caffè Americano|COFFEE|true|345|395|445|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Caramel Macchiato|COFFEE|true|515|565|615|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Cappuccino|COFFEE|true|445|495|545|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Flat White|COFFEE|true|495|545|595|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|White Chocolate Mocha|COFFEE|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Caffè Mocha|COFFEE|true|495|545|595|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pike Place Roast|COFFEE|true|275|325|375|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Christmas Blonde Roast|COFFEE|true|275|325|375|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Thanksgiving Blend|COFFEE|true|275|325|375|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Caffè Misto|COFFEE|true|335|385|435|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pumpkin Spice Latte|COFFEE|true|575|625|675|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Peppermint Mocha|COFFEE|true|575|625|675|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Caramel Brulée Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Caramel Protein Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Cinnamon Dolce Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Decaf Pike Place Roast|COFFEE|true|275|325|375|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Gingerbread Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Half-Caff Pike Place Roast|COFFEE|true|275|325|375|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Lavender Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pecan Crunch Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Peppermint White Chocolate Mocha|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pistachio Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Blonde Vanilla Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Sugar Cookie Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Sugar-Free Caramel Protein Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Sugar-Free Vanilla Protein Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Tiramisu Velvet Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Toasted Coconut Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Vanilla Protein Latte|COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Cortado|ESPRESSO|true|445|0|0|SMALL|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Brown Sugar Oatmilk Cortado|ESPRESSO|true|405|0|0|SMALL|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pecan Cortado|ESPRESSO|true|405|0|0|SMALL|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pistachio Cortado|ESPRESSO|true|405|0|0|SMALL|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Espresso Con Panna|ESPRESSO|true|385|0|0|SMALL|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Espresso Macchiato|ESPRESSO|true|385|0|0|SMALL|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Espresso|ESPRESSO|true|375|0|0|SMALL|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Cold Brew|COLD_COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Vanilla Sweet Cream Cold Brew|COLD_COFFEE|true|475|525|575|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Salted Caramel Cream Cold Brew|COLD_COFFEE|true|495|545|595|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Chocolate Cream Cold Brew|COLD_COFFEE|true|495|545|595|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Coffee|COLD_COFFEE|true|375|425|475|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Caramel Macchiato|COLD_COFFEE|true|515|565|615|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Nitro Cold Brew|COLD_COFFEE|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Caffè Americano|COLD_COFFEE|true|365|415|465|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Caffè Latte|COLD_COFFEE|true|445|495|545|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced White Chocolate Mocha|COLD_COFFEE|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Aerocano|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Caramel Aerocano|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Cold Brew with Nondairy Vanilla Sweet Cream Cold Foam|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Banana Bread Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Caffè Mocha|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Caramel Brulée Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Caramel Protein Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Cinnamon Dolce Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Dubai Chocolate Mocha|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Flat White|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Gingerbread Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Lavender Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Pecan Crunch Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Peppermint Mocha|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Peppermint White Chocolate Mocha|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Pistachio Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Pumpkin Spice Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Blonde Vanilla Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Sugar Cookie Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Sugar-Free Caramel Protein Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Sugar-Free Vanilla Protein Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Tiramisu Velvet Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Toasted Coconut Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Vanilla Protein Latte|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Nondairy Chocolate Cream Cold Brew|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Nondairy Salted Caramel Cream Cold Brew|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Nondairy Vanilla Sweet Cream Cold Brew|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pistachio Cream Cold Brew|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pumpkin Cream Cold Brew|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Tiramisu Velvet Cold Brew|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Toasted Coconut Cream Cold Brew|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Vanilla Protein Cream Cold Brew|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Vanilla Sweet Cream Nitro Cold Brew|COLD_COFFEE|true|470|520|570|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Brown Sugar Oatmilk Shaken Espresso|COLD_COFFEE|true|545|595|645|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Hazelnut Oatmilk Shaken Espresso|COLD_COFFEE|true|545|595|645|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Shaken Espresso|COLD_COFFEE|true|425|475|525|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Pumpkin Cream Shaken Espresso|COLD_COFFEE|true|475|525|575|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Vanilla Protein Cream Shaken Espresso|COLD_COFFEE|true|475|525|575|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pink Drink|REFRESHER|true|495|545|595|SMALL,MEDIUM,LARGE|
+ITEM|Strawberry Açaí Refresher|REFRESHER|true|445|495|545|SMALL,MEDIUM,LARGE|
+ITEM|Strawberry Açaí Lemonade Refresher|REFRESHER|true|495|545|595|SMALL,MEDIUM,LARGE|
+ITEM|Mango Dragonfruit Refresher|REFRESHER|true|445|495|545|SMALL,MEDIUM,LARGE|
+ITEM|Dragon Drink|REFRESHER|true|495|545|595|SMALL,MEDIUM,LARGE|
+ITEM|Mango Dragonfruit Lemonade Refresher|REFRESHER|true|495|545|595|SMALL,MEDIUM,LARGE|
+ITEM|Apple Pomegranate Energy Refresher|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Apple Pomegranate Lemonade Energy Refresher|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Apple Pomegranate Lemonade Refresher|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Apple Pomegranate Refresher|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Cannon Ball Drink|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Cannon Ball Energy Drink|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Dragon Energy Drink|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Mango Dragonfruit Energy Refresher|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Mango Dragonfruit Lemonade Energy Refresher|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Mango Dream|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Mango Dream Energy Drink|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Mango Strawberry Energy Refresher|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Mango Strawberry Lemonade Energy Refresher|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Mango Strawberry Lemonade Refresher|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Mango Strawberry Refresher|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Pink Cannon Ball Drink|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Pink Cannon Ball Energy Drink|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Pink Energy Drink|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Snowy Apple Drink|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Snowy Apple Energy Drink|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Strawberry Açaí Energy Refresher|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Strawberry Açaí Lemonade Energy Refresher|REFRESHER|true|470|520|570|SMALL,MEDIUM,LARGE|
+ITEM|Caramel Frappuccino|BLENDED|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Mocha Frappuccino|BLENDED|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Matcha Crème Frappuccino|BLENDED|true|545|595|645|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Vanilla Bean Crème Frappuccino|BLENDED|true|495|545|595|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Strawberry Crème Frappuccino|BLENDED|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Caramel Brulée Frappuccino|BLENDED|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Caramel Ribbon Crunch Frappuccino|BLENDED|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Coffee Frappuccino|BLENDED|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Lavender Crème Frappuccino|BLENDED|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Mocha Cookie Crumble Frappuccino|BLENDED|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Peppermint Mocha Frappuccino|BLENDED|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pistachio Crème Frappuccino|BLENDED|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pistachio Frappuccino|BLENDED|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pumpkin Spice Crème Frappuccino|BLENDED|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pumpkin Spice Frappuccino|BLENDED|true|525|575|625|SMALL,MEDIUM,LARGE|Extra Shot,Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Chai Latte|TEA|true|445|495|545|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Chai Latte|TEA|true|445|495|545|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Matcha Latte|TEA|true|475|525|575|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Honey Citrus Mint Tea|TEA|true|425|475|525|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Peach Green Tea Lemonade|TEA|true|395|445|495|SMALL,MEDIUM,LARGE|
+ITEM|Iced Black Tea|TEA|true|325|375|425|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|London Fog Latte|TEA|true|445|495|545|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Royal English Breakfast Tea|TEA|true|295|345|395|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Matcha Latte|TEA|true|475|525|575|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Green Tea|TEA|true|325|375|425|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Passion Tango Tea|TEA|true|325|375|425|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Caramel Brulée Chai|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Caramel Protein Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Chamomile Mint Blossom Tea|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Earl Grey Tea|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Emperor's Clouds & Mist Tea|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Gingerbread Chai|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Banana Bread Chai|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Banana Bread Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Banana Protein Cream Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Black Tea Lemonade|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|
+ITEM|Iced Caramel Brulée Cream Chai|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Caramel Protein Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Chaider|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Double Berry Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Dubai Chocolate Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Gingerbread Chai|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Green Tea Lemonade|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|
+ITEM|Iced Lavender Cream Chai|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Lavender Cream Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced London Fog Latte|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Mango Cream Chai|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Mango Cream Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Passion Tango Tea Lemonade|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|
+ITEM|Iced Peach Green Tea|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Protein Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Pumpkin Cream Chai|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Pumpkin Cream Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Sugar Cookie Cream Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Sugar-Free Caramel Protein Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Iced Sugar-Free Vanilla Protein Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Mint Majesty Tea|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Protein Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pumpkin Spice Chai|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Sugar-Free Caramel Protein Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Sugar-Free Vanilla Protein Matcha|TEA|true|385|435|485|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Hot Chocolate|OTHER|true|375|425|475|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Cold Milk|OTHER|true|400|450|500|SMALL,MEDIUM,LARGE|
+ITEM|Lemonade|OTHER|true|400|450|500|SMALL,MEDIUM,LARGE|
+ITEM|Peppermint Hot Chocolate|OTHER|true|400|450|500|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Peppermint White Hot Chocolate|OTHER|true|400|450|500|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Pistachio Crème|OTHER|true|400|450|500|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Steamed Milk|OTHER|true|400|450|500|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ITEM|Strawberry Lemonade|OTHER|true|400|450|500|SMALL,MEDIUM,LARGE|
+ITEM|Vanilla Crème|OTHER|true|400|450|500|SMALL,MEDIUM,LARGE|Oat Milk,Vanilla Syrup,Whipped Cream
+ADDON|Extra Shot|75
+ADDON|Oat Milk|60
+ADDON|Vanilla Syrup|50
+ADDON|Whipped Cream|40
