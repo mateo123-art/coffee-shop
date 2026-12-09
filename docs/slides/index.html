@@ -166,23 +166,15 @@
   <div class="photo" style="left:-70px; top:945px; width:260px; --r:-20deg; --dx:-30px; --dy:40px; --d:.4s;"><img src="img/coffee-beans.png" alt=""></div>
   <div class="content" style="left:110px; top:52px; width:1700px;">
     <span class="script anim-script" style="font-size:66px;">Connecting it to class</span>
-    <span class="big anim-title" style="font-size:96px; margin-top:4px;">if + exceptions</span>
+    <span class="big anim-title" style="font-size:96px; margin-top:4px;">if statements + exceptions</span>
   </div>
 
-  <div class="content" style="left:110px; top:250px; width:820px;">
-    <div class="label" style="margin-bottom:10px;">In my app</div>
+  <div class="content" style="left:110px; top:250px; width:1300px;">
     <ul class="bullets">
-      <li class="fragment fade-up">Staff click <b>Mark Ready</b></li>
-      <li class="fragment fade-up"><code class="inline">Order.moveTo</code> checks each rule with <code class="inline">if</code></li>
-      <li class="fragment fade-up">Bad move → <code class="inline">throw</code> a message</li>
-      <li class="fragment fade-up"><code class="inline">try / catch</code> in StaffPanel shows it in red</li>
-    </ul>
-  </div>
-  <div class="content" style="left:1010px; top:250px; width:820px;">
-    <div class="label fragment fade-up" style="margin-bottom:10px;">Why it matters</div>
-    <ul class="bullets fragment fade-up">
-      <li>An order can never go back</li>
-      <li>The rule is in the model, so tests check it</li>
+      <li class="fragment fade-up">My moveTo method uses if statements to check the rules</li>
+      <li class="fragment fade-up">When a move is not allowed, it throws an exception</li>
+      <li class="fragment fade-up">Ready → Preparing? "Order is already ready."</li>
+      <li class="fragment fade-up">The Staff page catches it with try and catch and shows the message</li>
     </ul>
   </div>
 
@@ -206,11 +198,11 @@
   </div>
 
   <aside class="notes">
-    In class we learned if statements and exceptions. In my app, when staff click Mark Ready,
-    Order.moveTo checks the rules one by one with if. If the move is not allowed, it throws an exception
-    with a message, like "Cannot go back." The status is an enum, so I compare ordinal numbers.
-    StaffPanel catches the exception and shows the message in the red bar.
-    This matters because the rule is in the model, so my tests can check the exact message without a window.
+    In class we learned about if statements and exceptions. My moveTo method uses if statements to check the rules.
+    When a move is not allowed, it throws an exception. For example, when an order is Ready and a staff member
+    tries to change it to Preparing, it throws an exception that says "Order is already ready."
+    This makes sense, because after an order is ready, it cannot go back to Preparing.
+    Then the Staff page catches the exception with try and catch, and shows the message to the staff member.
   </aside>
 </section>
 
@@ -226,22 +218,18 @@
     <span class="big anim-title" style="font-size:110px; margin-top:4px;">What I learned</span>
   </div>
 
-  <div class="content points" style="left:430px; top:300px; width:1380px; gap:70px 60px;">
-    <div class="point fragment fade-up"><div class="num">01</div><div><h4>Rules in the model</h4>
-      <p>The screens stay simple. The rules are in one place.</p></div></div>
-    <div class="point fragment fade-up"><div class="num">02</div><div><h4>Money in cents</h4>
-      <p>$4.50 is saved as 450, so the math is exact.</p></div></div>
-    <div class="point fragment fade-up"><div class="num">03</div><div><h4>Testing</h4>
-      <p>129 tests check the rules and the messages. 0 fail.</p></div></div>
-    <div class="point fragment fade-up"><div class="num">04</div><div><h4>Steering log</h4>
-      <p>I wrote down every change and why. It helped me remember.</p></div></div>
+  <div class="content points" style="left:430px; top:290px; width:1150px; grid-template-columns:1fr; gap:40px;">
+    <div class="point fragment fade-up"><div class="num">01</div><p style="font-size:32px;">I learned how to work with Claude</p></div>
+    <div class="point fragment fade-up"><div class="num">02</div><p style="font-size:32px;">Clear instructions get better results: my first version was basic, but clear instructions made it much better</p></div>
+    <div class="point fragment fade-up"><div class="num">03</div><p style="font-size:32px;">AI can be convenient for creating apps and coding, but it can still make mistakes</p></div>
+    <div class="point fragment fade-up"><div class="num">04</div><p style="font-size:32px;">I save money as cents ($4.50 = 450), so the math is always exact</p></div>
   </div>
 
   <aside class="notes">
-    First, I put the rules in the model classes. The screens stay simple, and the rules are in one place.
-    Second, I save money in cents, so 4 dollars 50 is 450, and the math is always exact.
-    Third, testing: 129 tests check the rules and the exact messages, and none fail.
-    Last, my steering log. I wrote down every change and why, and it helped me remember my decisions.
+    First, I learned how to work with Claude.
+    Clear instructions get better results: my first version was basic, but clear instructions made it much better.
+    AI can be convenient for creating apps and coding, but it can still make mistakes.
+    Last, I save money as cents, so 4 dollars 50 is 450, and the math is always exact.
   </aside>
 </section>
 

@@ -24,6 +24,10 @@ In class we learned about if statements and exceptions. My moveTo method uses if
 
 I learned how to work with Claude. I understand that even though AI can be convenient for creating apps and coding, it can still make mistakes.
 
+Clear instructions get better results: my first version was basic, but clear instructions made it much better.
+
+I save money as cents ($4.50 = 450), so the math is always exact.
+
 ## What's next
 
 With one more week, I want to add more features to my app. First, customers could order from their phone. They scan a QR code, order their drink, and see on their phone when it is ready. Second, I want to add a date to each order, so the sales summary can show today's sales. Third, I want to add loyalty points: after 10 drinks, the next one is free. Last, I want the app to make a sound or show an alert when a new order comes in, so staff never miss an order.
