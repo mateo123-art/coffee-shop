@@ -86,7 +86,6 @@ The app saves to these files after every change. To go back to the sample data, 
 - `docs/prototype/index.html`: clickable HTML prototype
 - `docs/04-ui-prototype.md`: what I learned from the prototype
 - `docs/images/`: screenshots of the prototype
-- `docs/next-steps.md`: my step-by-step guide until the final due date
 - `docs/steering-log.md`: what I asked my AI assistant to build or change, and why
 - `docs/concept-map.md`: the CSC110 concepts I used and where they are in my code
 - `docs/final-writeup.md`: my final write-up
