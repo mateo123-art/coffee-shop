@@ -1,6 +1,7 @@
 /* Coffee Shop Order System – demo deck.
-   Style copied from a Canva "History Project" template (beige paper, bold serif, brown script,
-   dark pills, outlined boxes, torn-paper collage). All pictures and drawings here are our own. */
+   Look: warm sepia "Aroma of Time" style – dark espresso slides with cream text, warm cream slides,
+   a thin elegant serif, and photo cut-outs of coffee coming in from the edges.
+   The coffee photos were made with Higgsfield (GPT Image 2.6) and cut out with its background remover. */
 
 @import url("../lib/fonts/fonts.css");
 
@@ -231,3 +232,84 @@ ul.steps li b { color: var(--brown); }
 .cls-row2 .pill { text-align: center; }
 .cls-row2 span { display: block; font-size: 24px; color: var(--ink); line-height: 1.25; }
 .cls-row2 code.inline { font-size: 24px; display: inline-block; margin-top: 4px; }
+
+
+/* =====================================================================
+   AROMA OF TIME THEME (overrides the rules above)
+   ===================================================================== */
+:root {
+  --paper: #F3ECE1;        /* warm cream slide */
+  --paper-2: #EAE0D1;
+  --ink: #3A2A22;          /* dark coffee text */
+  --ink-soft: #5C4A3F;
+  --brown: #8C5B3A;        /* caramel accent on cream */
+  --line: #5C4A3F;
+  --frame: #1C130F;
+  --serif: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+}
+
+/* cream slides: soft warm light from the top left */
+.reveal .slides section {
+  background:
+    radial-gradient(ellipse 70% 60% at 22% 18%, rgba(255,250,240,.75), transparent 70%),
+    radial-gradient(ellipse 80% 70% at 85% 95%, rgba(200,170,135,.22), transparent 70%),
+    var(--paper);
+}
+
+/* dark espresso slides with a mottled, worn texture */
+.reveal .slides section.dark {
+  --paper: #2B1C16;
+  --ink: #F0E6D2;
+  --ink-soft: #D9C9AF;
+  --brown: #D4AA78;        /* caramel / gold accent on dark */
+  --line: #CDB99A;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse 60% 55% at 28% 30%, rgba(110,72,52,.55), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 78% 80%, rgba(95,60,42,.45), transparent 70%),
+    radial-gradient(ellipse 120% 110% at 50% 50%, #3A261E 0%, #24170F 100%);
+}
+.reveal .slides section.dark::before {
+  opacity: .55;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1920' height='1080'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004' numOctaves='5' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .40 0 0 0 0 .30 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='1920' height='1080' filter='url(%23m)'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .9 0 0 0 0 .8 0 0 0 0 .7 0 0 0 .10 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 1920px 1080px, 300px 300px;
+  background-repeat: no-repeat, repeat;
+}
+/* dark vignette around the edges */
+.reveal .slides section.dark::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  box-shadow: inset 0 0 260px rgba(10,5,2,.65);
+}
+
+/* type: thin, elegant serif titles */
+.big { font-family: var(--serif); font-weight: 400; letter-spacing: 0; line-height: .92; }
+.big, .script, .point .num { font-variant-numeric: lining-nums; }   /* "01", not old-style "OI" */
+.script { font-family: var(--serif); font-style: italic; font-weight: 500; }
+.point .num { font-family: var(--serif); font-weight: 500; font-size: 52px; color: var(--brown); }
+.lead { font-weight: 400; }
+section.dark ul.bullets li, section.dark ul.steps li, section.dark .point p { color: var(--ink); }
+section.dark code.inline { background: rgba(240,230,210,.12); color: var(--ink); }
+section.dark .box { background: rgba(240,230,210,.05); }
+section.dark .code-win { box-shadow: 0 0 0 1px rgba(240,230,210,.18), 0 24px 50px rgba(0,0,0,.45); }
+section.dark .cutout { filter: drop-shadow(0 14px 22px rgba(0,0,0,.55)); }
+.reveal a.pill { color: var(--paper); }
+
+/* everything readable sits above the photos */
+.content, .cutout { z-index: 3; }
+
+/* ---------- photo cut-outs (transparent PNG, no box) ---------- */
+.photo { position: absolute; z-index: 1; pointer-events: none;
+  filter: drop-shadow(0 16px 20px rgba(45,25,12,.30)); }
+section.dark .photo { filter: drop-shadow(0 20px 26px rgba(0,0,0,.6)); }
+.photo img { display: block; width: 100%; height: auto; transform: rotate(var(--r, 0deg)); }
+
+/* soft coffee ring stain on cream slides */
+.stain { position: absolute; z-index: 0; pointer-events: none; opacity: .5; }
+
+/* soft entrance: fade in and slide a little from the edge it comes from */
+@keyframes photoIn { from { opacity: 0; transform: translate(var(--dx, 0px), var(--dy, 40px)); }
+                     to   { opacity: 1; transform: none; } }
+html:not(.print-pdf) .reveal section.present .photo { animation: photoIn 1.3s var(--d, .2s) cubic-bezier(.2,.7,.2,1) both; }
+html:not(.print-pdf) .reveal section.present .stain { animation: riseIn 1.4s .1s ease-out both; }
