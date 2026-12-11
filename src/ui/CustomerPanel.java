@@ -34,6 +34,7 @@ public class CustomerPanel extends JPanel {
     // Left side: "Add a drink"
     private JTextField searchField = new RoundTextField(0);
     private JComboBox<String> typeBox = Style.typeBox();
+    private JLabel typePicture = new JLabel();   // the picture of the picked drink's type, next to typeBox
     private JComboBox<String> drinkBox = new RoundComboBox<>();
     private ArrayList<MenuItem> shownDrinks = new ArrayList<>();   // shownDrinks.get(i) is choice i of drinkBox
     private JPanel sizePanel = new JPanel();
@@ -93,7 +94,12 @@ public class CustomerPanel extends JPanel {
         column.add(leftRow(Style.hint("Search")));
         column.add(leftRow(searchField));
         column.add(leftRow(Style.hint("Type")));
-        column.add(leftRow(typeBox));
+        JPanel typeRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        typeRow.add(typeBox);
+        typePicture.setPreferredSize(new java.awt.Dimension(40, 30));   // fixed, so the row does not jump
+        typePicture.setHorizontalAlignment(JLabel.CENTER);
+        typeRow.add(typePicture);
+        column.add(leftRow(typeRow));
         column.add(leftRow(Style.hint("Drink")));
         column.add(leftRow(drinkBox));
         column.add(gap());
@@ -244,8 +250,11 @@ public class CustomerPanel extends JPanel {
         addOnChoices.clear();
 
         MenuItem item = getSelectedItem();
+        typePicture.setIcon(null);
         if (item != null) {
             pickedName = item.getName();
+            typePicture.setIcon(Picture.forCategory(item.getCategory(), 30));   // null for OTHER = no picture
+            typePicture.setToolTipText(Style.words(item.getCategory()));
             ButtonGroup group = new ButtonGroup();   // only one button in a group can be picked
             for (Size size : item.getSizes()) {
                 JRadioButton button = new JRadioButton(size.getLabel() + "  " + Money.format(item.getPrice(size)));

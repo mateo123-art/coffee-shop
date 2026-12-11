@@ -4,18 +4,22 @@ import data.DataStore;
 import java.awt.BasicStroke;
 import java.awt.BorderLayout;
 import java.awt.CardLayout;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
+import java.awt.GradientPaint;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
+import java.awt.Taskbar;
 import java.awt.geom.Area;
 import java.awt.geom.Ellipse2D;
+import java.awt.image.BufferedImage;
 import javax.swing.BorderFactory;
-import javax.swing.Box;
 import javax.swing.Icon;
 import javax.swing.JFrame;
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
@@ -71,6 +75,7 @@ public class CoffeeShopApp {
         frame.setSize(1200, 860);
         frame.setMinimumSize(new Dimension(1180, 800));
         frame.setLocationRelativeTo(null);   // center on the screen
+        setAppIcon();
 
         Style.setDark(store.loadDarkMode());   // the same look as last time
         buildWindow();
@@ -117,10 +122,19 @@ public class CoffeeShopApp {
         right.add(themeButton);
         right.setPreferredSize(new Dimension(170, 44));
 
-        JPanel top = new JPanel(new BorderLayout());
-        top.setOpaque(false);
-        top.setBorder(BorderFactory.createEmptyBorder(8, 15, 0, 15));
-        top.add(Box.createHorizontalStrut(170), BorderLayout.WEST);   // as wide as the right side, so the pill is centered
+        // The logo on the left, after the red/yellow/green window buttons.
+        JPanel left = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 4));
+        left.setOpaque(false);
+        left.setBorder(BorderFactory.createEmptyBorder(0, 64, 0, 0));
+        Picture logo = Picture.load("logo.png", 36);
+        if (logo != null) {
+            left.add(new JLabel(logo));
+        }
+        left.setPreferredSize(new Dimension(170, 44));   // as wide as the right side, so the pill is centered
+
+        JPanel top = new HeaderPanel();
+        top.setBorder(BorderFactory.createEmptyBorder(10, 15, 12, 15));
+        top.add(left, BorderLayout.WEST);
         top.add(middle, BorderLayout.CENTER);
         top.add(right, BorderLayout.EAST);
 
@@ -164,8 +178,54 @@ public class CoffeeShopApp {
         menuPanel.refresh();
     }
 
+    /** The app icon: in the window (Windows) and in the Dock (Mac). Skipped if the file is missing. */
+    private void setAppIcon() {
+        BufferedImage icon = Picture.image("app-icon.png");
+        if (icon == null) {
+            return;
+        }
+        frame.setIconImage(icon);
+        if (Taskbar.isTaskbarSupported() && Taskbar.getTaskbar().isSupported(Taskbar.Feature.ICON_IMAGE)) {
+            Taskbar.getTaskbar().setIconImage(icon);
+        }
+    }
+
     public JFrame getFrame() {
         return frame;
+    }
+
+    /**
+     * The top bar with the soft coffee picture behind it. The picture fades into the window
+     * color at the bottom, and is dimmed in dark mode, so the pages below stay calm.
+     */
+    private static class HeaderPanel extends JPanel {
+        private BufferedImage picture = Picture.image("header.png");
+
+        HeaderPanel() {
+            super(new BorderLayout());
+            setOpaque(false);
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            if (picture == null) {
+                return;
+            }
+            Picture.paintCover(g, picture, getWidth(), getHeight());
+            Graphics2D g2 = (Graphics2D) g.create();
+            Color window = Style.BACKGROUND;
+            int dim = 90;   // light mode: a light veil, so the switcher is easy to read
+            if (Style.isDark()) {
+                dim = 170;
+            }
+            g2.setColor(new Color(window.getRed(), window.getGreen(), window.getBlue(), dim));
+            g2.fillRect(0, 0, getWidth(), getHeight());
+            Color clear = new Color(window.getRed(), window.getGreen(), window.getBlue(), 0);
+            g2.setPaint(new GradientPaint(0, getHeight() / 2f, clear, 0, getHeight(), window));
+            g2.fillRect(0, 0, getWidth(), getHeight());
+            g2.dispose();
+        }
     }
 
     /** A moon in light mode (click for dark), a sun in dark mode (click for light). */
